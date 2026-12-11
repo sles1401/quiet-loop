@@ -95,6 +95,7 @@ describe('QuietLoop UI Integration', () => {
     expect(screen.getByTestId('fog-load-value')).toHaveTextContent('1')
     expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('5')
     expect(screen.getByTestId('luma-status-badge')).toHaveTextContent('Gerimis Ringan')
+    expect(screen.getByTestId('luma-expr-worried')).toBeInTheDocument()
 
     // Open reflection on note card
     fireEvent.click(screen.getByTestId('reflect-quest-btn'))
@@ -106,6 +107,7 @@ describe('QuietLoop UI Integration', () => {
     expect(screen.getByTestId('fog-load-value')).toHaveTextContent('0')
     expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('20')
     expect(screen.getByTestId('luma-status-badge')).toHaveTextContent('Langit Berbintang')
+    expect(screen.getByTestId('luma-expr-happy')).toBeInTheDocument()
 
     // Release note with firefly animation delay
     fireEvent.click(screen.getByTestId('release-note-btn'))

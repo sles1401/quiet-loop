@@ -126,30 +126,34 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
         </span>
       </div>
 
-      {/* Interactive SVG Sanctuary */}
+      {/* Interactive SVG Sanctuary (Comic Panel Style) */}
       <div
-        className={`relative overflow-hidden rounded-2xl border border-slate-700/50 bg-gradient-to-b ${skyGradient} transition-all duration-700`}
+        className={`relative overflow-hidden rounded-2xl border-2 border-slate-700/80 bg-gradient-to-b ${skyGradient} transition-all duration-700 shadow-inner`}
       >
         <svg
-          viewBox="0 0 360 215"
+          viewBox="0 0 360 225"
           className="w-full h-auto block select-none"
           role="img"
-          aria-label={`Ilustrasi Luma dalam cuaca ${weatherMeta.label}`}
+          aria-label={`Ilustrasi komik Luma dalam cuaca ${weatherMeta.label}`}
         >
           <defs>
             <radialGradient id="lanternGlowGrad" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#FBBF24" stopOpacity="0.55" />
-              <stop offset="55%" stopColor="#F59E0B" stopOpacity="0.18" />
+              <stop offset="0%" stopColor="#FBBF24" stopOpacity="0.6" />
+              <stop offset="55%" stopColor="#F59E0B" stopOpacity="0.2" />
               <stop offset="100%" stopColor="#FBBF24" stopOpacity="0" />
             </radialGradient>
             <linearGradient id="hillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#1E293B" />
-              <stop offset="100%" stopColor="#0F172A" />
+              <stop offset="100%" stopColor="#090F20" />
             </linearGradient>
             <linearGradient id="hijabBlack" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#1E293B" />
-              <stop offset="50%" stopColor="#0B101B" />
-              <stop offset="100%" stopColor="#05080F" />
+              <stop offset="0%" stopColor="#1F2937" />
+              <stop offset="45%" stopColor="#0F172A" />
+              <stop offset="100%" stopColor="#030712" />
+            </linearGradient>
+            <linearGradient id="skinTone" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FFE5D0" />
+              <stop offset="100%" stopColor="#F5CBB0" />
             </linearGradient>
             <linearGradient id="outfitCozy" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor={cardiganColors.top} />
@@ -175,29 +179,29 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
               <path
                 d="M302 36 A16 16 0 1 0 322 56 A13 13 0 1 1 302 36 Z"
                 fill="#FDE68A"
-                opacity="0.85"
+                opacity="0.88"
               />
             </g>
           )}
 
           {/* Gentle Breeze Wind Ribbons */}
           {weather === 'gentle_breeze' && (
-            <g stroke="#38BDF8" strokeWidth="1.4" strokeLinecap="round" fill="none" opacity="0.35">
-              <path d="M28 84 Q75 72 122 84 T210 82" className="animate-fog-drift" />
-              <path d="M180 62 Q225 52 270 62 T335 60" className="animate-fog-drift" />
+            <g stroke="#38BDF8" strokeWidth="1.5" strokeLinecap="round" fill="none" opacity="0.4">
+              <path d="M24 84 Q75 70 124 84 T214 80" className="animate-fog-drift" />
+              <path d="M185 58 Q230 48 275 58 T340 56" className="animate-fog-drift" />
             </g>
           )}
 
           {/* Raindrops (light_rain) */}
           {weather === 'light_rain' && (
-            <g stroke="#38BDF8" strokeWidth="1.5" strokeLinecap="round">
+            <g stroke="#38BDF8" strokeWidth="1.6" strokeLinecap="round">
               {RAINDROPS.map((drop, idx) => (
                 <line
                   key={idx}
                   x1={drop.x}
                   y1={drop.y}
-                  x2={drop.x - 4}
-                  y2={drop.y + 12}
+                  x2={drop.x - 5}
+                  y2={drop.y + 14}
                   className="animate-rain"
                   style={{ animationDelay: drop.delay }}
                 />
@@ -207,18 +211,20 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
 
           {/* Sanctuary Ground / Hill */}
           <path
-            d="M0 176 Q95 154 185 168 T360 164 L360 215 L0 215 Z"
+            d="M0 184 Q95 162 185 176 T360 172 L360 225 L0 225 Z"
             fill="url(#hillGrad)"
+            stroke="#334155"
+            strokeWidth="1.2"
           />
-          <ellipse cx="180" cy="176" rx="56" ry="8" fill="#090F20" opacity="0.45" />
+          <ellipse cx="180" cy="186" rx="52" ry="7" fill="#020617" opacity="0.55" />
 
-          {/* Luma Character Group */}
+          {/* Comic-Style Human Hijabi Character Group */}
           <g className="animate-float-gentle">
             {/* Ambient Lantern Aura */}
             <circle
-              cx={lumaMode === 'lantern' ? 222 : 136}
-              cy={lumaMode === 'lantern' ? 124 : 138}
-              r={lumaMode === 'lantern' ? 48 : 34}
+              cx={lumaMode === 'lantern' ? 216 : 124}
+              cy={lumaMode === 'lantern' ? 136 : 148}
+              r={lumaMode === 'lantern' ? 52 : 36}
               fill="url(#lanternGlowGrad)"
               className="animate-lantern-glow"
             />
@@ -226,108 +232,234 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
             {/* Umbrella if sheltering from rain */}
             {lumaMode === 'shelter' && (
               <g>
-                <line
-                  x1="180"
-                  y1="78"
-                  x2="180"
-                  y2="138"
-                  stroke="#94A3B8"
-                  strokeWidth="2.5"
+                {/* Umbrella Handle */}
+                <path
+                  d="M214 82 L214 148 Q214 156 208 156"
+                  fill="none"
+                  stroke="#CBD5E1"
+                  strokeWidth="2.6"
                   strokeLinecap="round"
                 />
+                {/* Umbrella Canopy */}
                 <path
-                  d="M132 94 Q180 56 228 94 Q204 88 180 94 Q156 88 132 94 Z"
-                  fill="#38BDF8"
-                  opacity="0.85"
+                  d="M126 94 Q180 48 234 94 Q212 87 192 94 Q180 87 168 94 Q148 87 126 94 Z"
+                  fill="#0284C7"
+                  stroke="#0F172A"
+                  strokeWidth="1.8"
                 />
                 <path
-                  d="M132 94 Q180 56 228 94"
+                  d="M142 84 Q180 56 218 84"
                   fill="none"
-                  stroke="#BAE6FD"
-                  strokeWidth="1.5"
+                  stroke="#7DD3FC"
+                  strokeWidth="1.4"
+                  opacity="0.7"
                 />
+                <line x1="180" y1="67" x2="180" y2="90" stroke="#0369A1" strokeWidth="1.2" />
               </g>
             )}
 
-            {/* Luma Hijabi Character Body & Outfit */}
+            {/* Torso / Cozy Cardigan & Sleeves */}
+            <g>
+              {/* Main Torso */}
+              <path
+                d="M147 186 L151 146 C153 136 164 132 180 132 C196 132 207 136 209 146 L213 186 Z"
+                fill="url(#outfitCozy)"
+                stroke="#0F172A"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              {/* Cardigan Center Seam & Collar */}
+              <line x1="180" y1="145" x2="180" y2="186" stroke="#0F172A" strokeWidth="1.6" opacity="0.65" />
+              <circle cx="176" cy="158" r="1.6" fill="#CBD5E1" />
+              <circle cx="176" cy="171" r="1.6" fill="#CBD5E1" />
+
+              {/* Left Arm (relaxed or holding lantern/umbrella) */}
+              {lumaMode === 'lantern' ? (
+                <path
+                  d="M153 146 Q148 162 162 166"
+                  fill="none"
+                  stroke={cardiganColors.stroke}
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                />
+              ) : (
+                <path
+                  d="M151 146 Q142 162 146 176"
+                  fill="none"
+                  stroke="#0F172A"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              )}
+
+              {/* Right Arm & Hand */}
+              {lumaMode === 'shelter' ? (
+                <g>
+                  <path
+                    d="M206 146 Q216 154 214 146"
+                    fill="none"
+                    stroke={cardiganColors.top}
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="214" cy="146" r="4.2" fill="url(#skinTone)" stroke="#0F172A" strokeWidth="1.4" />
+                </g>
+              ) : lumaMode === 'lantern' ? (
+                <g>
+                  <path
+                    d="M206 146 Q216 142 215 134"
+                    fill="none"
+                    stroke={cardiganColors.top}
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="215" cy="134" r="4.2" fill="url(#skinTone)" stroke="#0F172A" strokeWidth="1.4" />
+                </g>
+              ) : lumaMode === 'tea' ? (
+                <g>
+                  <path
+                    d="M205 148 Q210 156 202 154"
+                    fill="none"
+                    stroke={cardiganColors.top}
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="201" cy="153" r="4" fill="url(#skinTone)" stroke="#0F172A" strokeWidth="1.4" />
+                </g>
+              ) : null}
+            </g>
+
+            {/* Back Hijab Layer (behind shoulders) */}
             <path
-              d="M153 170 C154 146 164 138 180 138 C196 138 206 146 207 170 Z"
-              fill="url(#outfitCozy)"
-              stroke={cardiganColors.stroke}
-              strokeWidth="1"
+              d="M153 114 C152 91 164 81 180 81 C196 81 208 91 207 114 C209 131 212 146 204 155 C195 160 187 159 180 158 C173 159 165 160 156 155 C148 146 151 131 153 114 Z"
+              fill="url(#hijabBlack)"
+              stroke={hijabStroke}
+              strokeWidth="1.6"
+              strokeLinejoin="round"
             />
 
-            {/* Back & Outer Black Hijab Drape */}
+            {/* Neck & Chin Shadow */}
+            <rect x="174" y="129" width="12" height="10" rx="4" fill="#E5B293" />
+
+            {/* Human Face (Comic Proportions) */}
             <path
-              d="M156 122 C156 102 167 93 180 93 C193 93 204 102 204 122 C205 135 208 148 203 156 C195 162 187 161 180 160 C173 161 165 162 157 156 C152 148 155 135 156 122 Z"
+              d="M163 108 C163 97 171 93 180 93 C189 93 197 97 197 108 C197 121 190 132 180 133 C170 132 163 121 163 108 Z"
+              fill="url(#skinTone)"
+              stroke="#0F172A"
+              strokeWidth="1.5"
+            />
+
+            {/* Inner Hijab Forehead Framing & Drape */}
+            <path
+              d="M161 112 C161 95 170 88 180 88 C190 88 199 95 199 112 C195 101 188 96 180 96 C172 96 165 101 161 112 Z"
+              fill="#030712"
+              stroke={hijabStroke}
+              strokeWidth="1.1"
+            />
+
+            {/* Hijab Chest Drape with Realistic Comic Folds */}
+            <path
+              d="M159 124 C164 134 172 138 180 138 C188 138 196 134 201 124 C203 140 194 155 180 157 C166 155 157 140 159 124 Z"
               fill="url(#hijabBlack)"
               stroke={hijabStroke}
               strokeWidth="1.3"
             />
-
-            {/* Warm Face */}
-            <ellipse cx="180" cy="122" rx="14.5" ry="14" fill="#FDE4CF" />
-
-            {/* Hijab Top Framing Fold (Inner Shadow & Soft Curve) */}
             <path
-              d="M163 118 C165 104 173 99 180 99 C187 99 195 104 197 118 C192 110 185 107 180 107 C175 107 168 110 163 118 Z"
-              fill="#090D16"
-            />
-            {/* Hijab Chin/Neck Drape */}
-            <path
-              d="M164 130 C168 138 174 142 180 142 C186 142 192 138 196 130 C195 144 189 152 180 153 C171 152 165 144 164 130 Z"
-              fill="#0F172A"
-              stroke="#334155"
-              strokeWidth="0.9"
-            />
-            {/* Subtle Hijab Drape Fold Line */}
-            <path
-              d="M168 141 Q180 147 192 141"
+              d="M165 140 Q180 147 195 140 M169 148 Q180 153 191 148"
               fill="none"
               stroke="#334155"
               strokeWidth="1.1"
               strokeLinecap="round"
             />
 
-            {/* Luma Eyes & Expression */}
-            {lumaMode === 'happy' ? (
-              <g stroke="#1E293B" strokeWidth="2.1" strokeLinecap="round" fill="none">
-                <path d="M170 121 Q173 117.5 176 121" />
-                <path d="M184 121 Q187 117.5 190 121" />
+            {/* === EXPRESSIONS BASED ON STATE & WEATHER === */}
+            {lumaMode === 'lantern' ? (
+              /* Scared / Overwhelmed in Thick Fog */
+              <g data-testid="luma-expr-scared">
+                {/* High raised worried/scared brows */}
+                <path d="M167 105 Q172 107 176 103" fill="none" stroke="#1E293B" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M193 105 Q188 107 184 103" fill="none" stroke="#1E293B" strokeWidth="1.8" strokeLinecap="round" />
+                {/* Wide glistening eyes with small pupils */}
+                <ellipse cx="172" cy="112" rx="3.4" ry="4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
+                <ellipse cx="188" cy="112" rx="3.4" ry="4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
+                <circle cx="172.5" cy="112.5" r="1.7" fill="#0F172A" />
+                <circle cx="187.5" cy="112.5" r="1.7" fill="#0F172A" />
+                <circle cx="171.6" cy="111.2" r="0.7" fill="#FFFFFF" />
+                <circle cx="186.6" cy="111.2" r="0.7" fill="#FFFFFF" />
+                {/* Small nose hint */}
+                <path d="M180 116 L179 119" stroke="#C58B6D" strokeWidth="1.2" strokeLinecap="round" />
+                {/* Trembling / scared wavy mouth */}
+                <path d="M175 124 Q177.5 122 180 124 Q182.5 126 185 124" fill="none" stroke="#7C2D12" strokeWidth="1.6" strokeLinecap="round" />
+                {/* Comic sweat drop */}
+                <path d="M193 106 Q196 110 194 113 Q192 113 193 106 Z" fill="#38BDF8" opacity="0.85" />
+                {/* Comic shiver lines */}
+                <path d="M150 112 L147 116 L150 120 M210 112 L213 116 L210 120" fill="none" stroke="#94A3B8" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+              </g>
+            ) : lumaMode === 'shelter' ? (
+              /* Worried / Vulnerable in Light Rain */
+              <g data-testid="luma-expr-worried">
+                {/* Tilted worried eyebrows */}
+                <path d="M167 107 Q172 107 176 104" fill="none" stroke="#1E293B" strokeWidth="1.7" strokeLinecap="round" />
+                <path d="M193 107 Q188 107 184 104" fill="none" stroke="#1E293B" strokeWidth="1.7" strokeLinecap="round" />
+                {/* Soft concerned eyes */}
+                <ellipse cx="172.5" cy="112.5" rx="3" ry="3.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
+                <ellipse cx="187.5" cy="112.5" rx="3" ry="3.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
+                <circle cx="172.5" cy="113" r="1.9" fill="#1E293B" />
+                <circle cx="187.5" cy="113" r="1.9" fill="#1E293B" />
+                <circle cx="171.8" cy="111.8" r="0.75" fill="#FFFFFF" />
+                <circle cx="186.8" cy="111.8" r="0.75" fill="#FFFFFF" />
+                {/* Nose hint */}
+                <path d="M180 116 L179 119" stroke="#C58B6D" strokeWidth="1.2" strokeLinecap="round" />
+                {/* Small downturned / tense mouth */}
+                <path d="M176 124.5 Q180 122.5 184 124.5" fill="none" stroke="#7C2D12" strokeWidth="1.5" strokeLinecap="round" />
+                <circle cx="168" cy="118" r="2.3" fill="#FDA4AF" opacity="0.45" />
+                <circle cx="192" cy="118" r="2.3" fill="#FDA4AF" opacity="0.45" />
+              </g>
+            ) : lumaMode === 'happy' ? (
+              /* Joyful / Relieved Smile */
+              <g data-testid="luma-expr-happy">
+                <path d="M168 105 Q172 103 176 105" fill="none" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M184 105 Q188 103 192 105" fill="none" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
+                {/* Happy curved comic eyes */}
+                <path d="M169 113 Q172.5 109 176 113" fill="none" stroke="#0F172A" strokeWidth="2.1" strokeLinecap="round" />
+                <path d="M184 113 Q187.5 109 191 113" fill="none" stroke="#0F172A" strokeWidth="2.1" strokeLinecap="round" />
+                <path d="M180 116 L179 118.5" stroke="#C58B6D" strokeWidth="1.2" strokeLinecap="round" />
+                <path d="M175 123 Q180 127.5 185 123" fill="none" stroke="#9A3412" strokeWidth="1.7" strokeLinecap="round" />
+                <circle cx="168" cy="118" r="2.6" fill="#FDA4AF" opacity="0.65" />
+                <circle cx="192" cy="118" r="2.6" fill="#FDA4AF" opacity="0.65" />
               </g>
             ) : (
-              <g>
-                <circle cx="173" cy="121" r="2.4" fill="#1E293B" />
-                <circle cx="187" cy="121" r="2.4" fill="#1E293B" />
-                <circle cx="173.8" cy="120.2" r="0.8" fill="#FFFFFF" />
-                <circle cx="187.8" cy="120.2" r="0.8" fill="#FFFFFF" />
+              /* Calm / Tea / Gentle Breeze */
+              <g data-testid="luma-expr-calm">
+                <path d="M168 106 Q172.5 104.5 176 106" fill="none" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M184 106 Q187.5 104.5 192 106" fill="none" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
+                <ellipse cx="172.5" cy="112" rx="2.9" ry="3.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
+                <ellipse cx="187.5" cy="112" rx="2.9" ry="3.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
+                <circle cx="172.5" cy="112.2" r="2" fill="#1E293B" />
+                <circle cx="187.5" cy="112.2" r="2" fill="#1E293B" />
+                <circle cx="171.8" cy="111.2" r="0.8" fill="#FFFFFF" />
+                <circle cx="186.8" cy="111.2" r="0.8" fill="#FFFFFF" />
+                <path d="M180 116 L179 118.5" stroke="#C58B6D" strokeWidth="1.2" strokeLinecap="round" />
+                <path d="M176.5 123.5 Q180 125.5 183.5 123.5" fill="none" stroke="#9A5B47" strokeWidth="1.5" strokeLinecap="round" />
+                <circle cx="168" cy="117.5" r="2.4" fill="#FDA4AF" opacity="0.55" />
+                <circle cx="192" cy="117.5" r="2.4" fill="#FDA4AF" opacity="0.55" />
               </g>
             )}
-
-            {/* Gentle Smile */}
-            <path
-              d={lumaMode === 'happy' ? 'M176 127 Q180 131 184 127' : 'M177 127.5 Q180 129.5 183 127.5'}
-              fill="none"
-              stroke="#9A5B47"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            />
-
-            {/* Rosy warm cheeks */}
-            <circle cx="169" cy="125.5" r="2.4" fill="#FDA4AF" opacity="0.55" />
-            <circle cx="191" cy="125.5" r="2.4" fill="#FDA4AF" opacity="0.55" />
 
             {/* Cosmetic Lv.2+ or Wardrobe: Cozy Warm Scarf / Shawl */}
             {showScarf && (
               <g data-testid="luma-cosmetic-scarf">
                 <path
-                  d="M161 142 Q180 151 199 142 Q198 148 180 154 Q162 148 161 142 Z"
+                  d="M159 138 Q180 148 201 138 Q200 145 180 151 Q160 145 159 138 Z"
                   fill="#F59E0B"
-                  opacity="0.92"
+                  stroke="#0F172A"
+                  strokeWidth="1.2"
                 />
                 <path
-                  d="M188 147 L195 161 L187 162 L183 149 Z"
+                  d="M188 144 L196 160 L187 161 L183 146 Z"
                   fill="#D97706"
+                  stroke="#0F172A"
+                  strokeWidth="1.2"
                 />
               </g>
             )}
@@ -335,26 +467,24 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
             {/* Cosmetic Lv.4+ or Wardrobe: Starlight Hijab Pin / Clip */}
             {showPin && (
               <g data-testid="luma-cosmetic-crown">
-                <circle cx="195" cy="109" r="2.5" fill="#FDE68A" className="animate-twinkle" />
-                <circle cx="191" cy="104" r="1.4" fill="#38BDF8" className="animate-twinkle" />
-                <circle cx="199" cy="114" r="1.3" fill="#FBBF24" className="animate-twinkle" />
+                <circle cx="197" cy="103" r="2.6" fill="#FDE68A" className="animate-twinkle" />
+                <circle cx="193" cy="98" r="1.4" fill="#38BDF8" className="animate-twinkle" />
+                <circle cx="201" cy="108" r="1.3" fill="#FBBF24" className="animate-twinkle" />
               </g>
             )}
 
             {/* Mode-specific Props */}
             {lumaMode === 'tea' && (
               <g>
-                {/* Warm Tea Mug */}
-                <rect x="195" y="136" width="14" height="12" rx="3" fill="#FBBF24" />
+                <rect x="197" y="146" width="14" height="12" rx="3" fill="#FBBF24" stroke="#0F172A" strokeWidth="1.3" />
                 <path
-                  d="M209 139 C214 139 214 145 209 145"
+                  d="M211 149 C216 149 216 155 211 155"
                   fill="none"
                   stroke="#FBBF24"
                   strokeWidth="2"
                 />
-                {/* Steam */}
                 <path
-                  d="M199 132 Q197 127 200 123 M204 132 Q202 126 205 122"
+                  d="M201 142 Q199 137 202 133 M206 142 Q204 136 207 132"
                   stroke="#E2E8F0"
                   strokeWidth="1.4"
                   strokeLinecap="round"
@@ -366,17 +496,16 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
 
             {lumaMode === 'lantern' ? (
               <g>
-                {/* Held Lantern */}
-                <line x1="204" y1="136" x2="222" y2="122" stroke="#CBD5E1" strokeWidth="2" strokeLinecap="round" />
-                <rect x="215" y="122" width="14" height="18" rx="4" fill="#FBBF24" />
-                <rect x="218" y="125" width="8" height="12" rx="2" fill="#FEF3C7" />
+                <line x1="215" y1="134" x2="225" y2="134" stroke="#CBD5E1" strokeWidth="2" strokeLinecap="round" />
+                <rect x="217" y="134" width="15" height="20" rx="4" fill="#FBBF24" stroke="#0F172A" strokeWidth="1.4" />
+                <rect x="220.5" y="137.5" width="8" height="13" rx="2" fill="#FEF3C7" />
               </g>
             ) : (
               <g>
                 {/* Floating Companion Lantern */}
-                <rect x="130" y="131" width="12" height="16" rx="3.5" fill="#FBBF24" />
-                <rect x="132.5" y="134" width="7" height="10" rx="2" fill="#FEF3C7" />
-                <path d="M133 131 Q136 126 139 131" fill="none" stroke="#FDE68A" strokeWidth="1.5" />
+                <rect x="118" y="140" width="13" height="17" rx="3.5" fill="#FBBF24" stroke="#0F172A" strokeWidth="1.3" />
+                <rect x="120.5" y="143" width="8" height="11" rx="2" fill="#FEF3C7" />
+                <path d="M121 140 Q124.5 134 128 140" fill="none" stroke="#FDE68A" strokeWidth="1.5" />
               </g>
             )}
           </g>
