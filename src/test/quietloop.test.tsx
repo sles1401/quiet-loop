@@ -362,7 +362,7 @@ describe('QuietLoop UI Integration', () => {
     fireEvent.click(screen.getByTestId('jalur-skip-to-finish-btn'))
 
     expect(screen.getByTestId('gift-quest-bundle')).toBeInTheDocument()
-    fireEvent.click(screen.getByTestId('gift-quest-fact'))
+    fireEvent.click(screen.getByTestId('gift-quest-nickname'))
     fireEvent.click(screen.getByTestId('minigame-complete-btn'))
 
     // Base 15 XP + 5 XP bundle quest = 20 XP
