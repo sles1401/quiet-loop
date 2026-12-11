@@ -24,7 +24,7 @@ export const QuickDumpForm: React.FC<QuickDumpFormProps> = ({ onSubmit }) => {
   const recognitionRef = useRef<{ stop: () => void } | null>(null)
 
   useEffect(() => {
-    textareaRef.current?.focus()
+    textareaRef.current?.focus({ preventScroll: true })
     return () => {
       recognitionRef.current?.stop()
     }
