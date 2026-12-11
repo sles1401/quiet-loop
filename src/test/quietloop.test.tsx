@@ -343,4 +343,55 @@ describe('QuietLoop UI Integration', () => {
     expect(state.clarityXP).toBe(10)
     expect(state.counterSwitchLogs).toHaveLength(1)
   })
+
+  it('opens Ruang Bermain Tenang hub, filters by category, and completes mini-games', () => {
+    render(<App />)
+
+    // Add a foggy note first to verify fogLoad reduction
+    fireEvent.change(screen.getByTestId('note-input'), {
+      target: { value: 'Pikiran berputar malam ini' },
+    })
+    fireEvent.click(screen.getByTestId('submit-note-btn'))
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('1')
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('5')
+
+    // Open Ruang Bermain Tenang
+    fireEvent.click(screen.getByTestId('open-minigames-btn'))
+    expect(screen.getByTestId('minigames-modal')).toBeInTheDocument()
+
+    // Filter by category
+    fireEvent.click(screen.getByTestId('minigame-filter-tegang'))
+    expect(screen.getByTestId('minigame-card-rakit_napas')).toBeInTheDocument()
+    expect(screen.queryByTestId('minigame-card-pangkas_akar')).not.toBeInTheDocument()
+
+    // Play Rakit Napas & Kunang-Kunang (+10 XP & +1 Firefly)
+    fireEvent.click(screen.getByTestId('minigame-card-rakit_napas'))
+    for (let i = 0; i < 4; i++) {
+      fireEvent.click(screen.getByTestId(`rakit-btn-${i}`))
+    }
+    fireEvent.click(screen.getByTestId('minigame-complete-btn'))
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('15')
+    expect(screen.getByTestId('firefly-count-value')).toHaveTextContent('1')
+
+    // Play Pemilah Kabut (+15 XP & -1 fogLoad)
+    fireEvent.click(screen.getByTestId('minigame-filter-reaksi'))
+    fireEvent.click(screen.getByTestId('minigame-card-pemilah_kabut'))
+    for (let i = 0; i < 5; i++) {
+      fireEvent.click(screen.getByTestId('pemilah-btn-fact'))
+    }
+    fireEvent.click(screen.getByTestId('minigame-complete-btn'))
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('30')
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('0')
+
+    // Play Botol Titip Esok (+10 XP & sends to ParkedThoughtsCard)
+    fireEvent.click(screen.getByTestId('minigame-filter-penuh'))
+    fireEvent.click(screen.getByTestId('minigame-card-botol_esok'))
+    fireEvent.click(screen.getByTestId('botol-preset-0'))
+    fireEvent.click(screen.getByTestId('botol-seal-btn'))
+    fireEvent.click(screen.getByTestId('minigame-complete-btn'))
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('40')
+
+    fireEvent.click(screen.getByTestId('minigames-close-btn'))
+    expect(screen.getByTestId('parked-thoughts-card')).toBeInTheDocument()
+  })
 })

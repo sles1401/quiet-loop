@@ -4,6 +4,7 @@ import type {
   LevelInfo,
   LumaMode,
   LumaWardrobe,
+  MiniGameId,
   MoodTag,
   QuietLoopState,
   QuietNote,
@@ -256,6 +257,9 @@ export function getLumaDialogue(
   lastMood?: MoodTag,
   lastAction?: QuietLoopState['lastAction']
 ): string {
+  if (lastAction === 'minigame') {
+    return 'Satu sesi jeda tenang selesai! Kamu baru saja memberi ruang aman bagi pikiranmu sendiri.'
+  }
   if (lastAction === 'counter_switch') {
     return 'Jeda kecil tadi sudah cukup berarti. Kamu tidak harus langsung tenang—cukup tidak terbawa arus dorongan sesaat.'
   }
@@ -330,6 +334,7 @@ export function createInitialState(): QuietLoopState {
     wardrobe: { ...DEFAULT_WARDROBE },
     timeCapsules: [],
     counterSwitchLogs: [],
+    miniGameStats: {},
   }
 }
 
@@ -649,5 +654,49 @@ export function completeCounterSwitchInState(
     clarityXP: state.clarityXP + 10,
     counterSwitchLogs: [logEntry, ...(state.counterSwitchLogs ?? [])].slice(0, 30),
     lastAction: 'counter_switch',
+  }
+}
+
+export function completeMiniGameInState(
+  state: QuietLoopState,
+  payload: {
+    gameId: MiniGameId
+    xpReward: number
+    reduceFog?: boolean
+    addFirefly?: boolean
+    parkedThoughts?: string[]
+  }
+): QuietLoopState {
+  const prevStats = state.miniGameStats ?? {}
+  const nextCount = (prevStats[payload.gameId] ?? 0) + 1
+  const now = new Date()
+  const parkedUntil = new Date(now.getTime() + 10 * 60 * 60 * 1000).toISOString()
+
+  const newParkedNotes: QuietNote[] = (payload.parkedThoughts ?? [])
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .map((content, idx) => ({
+      id: `ql_botol_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+      content,
+      mood: 'looping' as const,
+      status: 'foggy' as const,
+      createdAt: now.toISOString(),
+      parkedUntil,
+    }))
+
+  return {
+    ...state,
+    notes: newParkedNotes.length > 0 ? [...newParkedNotes, ...state.notes] : state.notes,
+    fogLoad:
+      payload.reduceFog && state.fogLoad > 0
+        ? Math.max(0, state.fogLoad - 1)
+        : state.fogLoad,
+    clarityXP: state.clarityXP + Math.max(0, payload.xpReward),
+    fireflyCount: (state.fireflyCount ?? 0) + (payload.addFirefly ? 1 : 0),
+    miniGameStats: {
+      ...prevStats,
+      [payload.gameId]: nextCount,
+    },
+    lastAction: 'minigame',
   }
 }

@@ -34,6 +34,10 @@ export function loadQuietLoopState(): QuietLoopState {
       counterSwitchLogs: Array.isArray(parsed.counterSwitchLogs)
         ? parsed.counterSwitchLogs
         : [],
+      miniGameStats:
+        parsed.miniGameStats && typeof parsed.miniGameStats === 'object'
+          ? parsed.miniGameStats
+          : {},
     }
   } catch {
     return createInitialState()

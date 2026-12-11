@@ -47,6 +47,20 @@ export interface TimeCapsule {
 
 export type CounterChoiceId = 'pause_urge' | 'name_allow' | 'physical_shift'
 
+export type MiniGameId =
+  | 'jeda_1_detik'
+  | 'pangkas_akar'
+  | 'pemilah_kabut'
+  | 'rakit_napas'
+  | 'timbangan_kendali'
+  | 'teropong_5_tahun'
+  | 'alih_bahasa'
+  | 'radar_tubuh'
+  | 'botol_esok'
+  | 'jejak_bukti'
+
+export type MiniGameCategory = 'all' | 'reaksi' | 'penuh' | 'tegang'
+
 export interface CounterSwitchLog {
   id: string
   scenarioTitle: string
@@ -72,6 +86,7 @@ export interface QuietLoopState {
     | 'sleep'
     | 'capsule'
     | 'counter_switch'
+    | 'minigame'
     | 'init'
   pinCode: string | null
   pinEnabled: boolean
@@ -80,6 +95,7 @@ export interface QuietLoopState {
   wardrobe?: LumaWardrobe
   timeCapsules?: TimeCapsule[]
   counterSwitchLogs?: CounterSwitchLog[]
+  miniGameStats?: Partial<Record<MiniGameId, number>>
 }
 
 export interface LevelInfo {

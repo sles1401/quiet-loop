@@ -15,6 +15,7 @@ import {
 import { BreathingModal } from './components/BreathingModal'
 import { CounterSwitchModal } from './components/CounterSwitchModal'
 import { DailyQuestsCard } from './components/DailyQuestsCard'
+import { MiniGamesModal } from './components/games/MiniGamesModal'
 import { FireflyAffirmationCard } from './components/FireflyAffirmationCard'
 import { GentleInsights } from './components/GentleInsights'
 import { GroundingModal } from './components/GroundingModal'
@@ -30,6 +31,7 @@ import type {
   CounterChoiceId,
   FilterTab,
   LumaWardrobe,
+  MiniGameId,
   MoodTag,
   QuietLoopState,
   QuietNote,
@@ -42,6 +44,7 @@ import {
   completeCounterSwitchInState,
   completeDailyQuestInState,
   completeGroundingInState,
+  completeMiniGameInState,
   completeSleepWindDownInState,
   DEFAULT_WARDROBE,
   getLumaDialogue,
@@ -84,6 +87,7 @@ export function App() {
   )
   const [isWardrobeOpen, setIsWardrobeOpen] = useState(false)
   const [isSleepOpen, setIsSleepOpen] = useState(false)
+  const [isMiniGamesOpen, setIsMiniGamesOpen] = useState(false)
   const [isPinModalOpen, setIsPinModalOpen] = useState(false)
   const [isLocked, setIsLocked] = useState<boolean>(() => {
     const initial = loadQuietLoopState()
@@ -262,6 +266,17 @@ export function App() {
     linkedNoteId?: string
   }) => {
     setState((prev) => completeCounterSwitchInState(prev, payload))
+    soundscape.playChime('soft')
+  }
+
+  const handleCompleteMiniGame = (payload: {
+    gameId: MiniGameId
+    xpReward: number
+    reduceFog?: boolean
+    addFirefly?: boolean
+    parkedThoughts?: string[]
+  }) => {
+    setState((prev) => completeMiniGameInState(prev, payload))
     soundscape.playChime('soft')
   }
 
@@ -449,6 +464,7 @@ export function App() {
               onOpenGrounding={() => setIsGroundingOpen(true)}
               onOpenWardrobe={() => setIsWardrobeOpen(true)}
               onOpenCounterGame={() => handleOpenCounterGame(undefined)}
+              onOpenMiniGames={() => setIsMiniGamesOpen(true)}
             />
             <DailyQuestsCard
               progress={state.dailyQuests}
@@ -636,6 +652,13 @@ export function App() {
         completedCount={(state.counterSwitchLogs ?? []).length}
         onClose={() => setIsCounterGameOpen(false)}
         onComplete={handleCompleteCounterGame}
+      />
+
+      <MiniGamesModal
+        isOpen={isMiniGamesOpen}
+        stats={state.miniGameStats ?? {}}
+        onClose={() => setIsMiniGamesOpen(false)}
+        onCompleteGame={handleCompleteMiniGame}
       />
 
       <PinSetupModal

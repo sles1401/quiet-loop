@@ -1,5 +1,5 @@
 import React from 'react'
-import { Anchor, CloudFog, CloudRain, Palette, PauseCircle, Sparkles, Stars, Wind } from 'lucide-react'
+import { Anchor, CloudFog, CloudRain, Gamepad2, Palette, PauseCircle, Sparkles, Stars, Wind } from 'lucide-react'
 import type { LevelInfo, LumaMode, LumaWardrobe, WeatherState } from '../types/quietloop'
 import { DEFAULT_WARDROBE, WEATHER_META } from '../utils/gameLogic'
 
@@ -15,6 +15,7 @@ interface LumaSanctuaryProps {
   onOpenGrounding: () => void
   onOpenWardrobe: () => void
   onOpenCounterGame: () => void
+  onOpenMiniGames: () => void
 }
 
 const STARS = [
@@ -73,6 +74,7 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
   onOpenGrounding,
   onOpenWardrobe,
   onOpenCounterGame,
+  onOpenMiniGames,
 }) => {
   const weatherMeta = WEATHER_META[weather]
 
@@ -253,7 +255,16 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
         {/* Subtle Weather Subtitle Overlay */}
         <div className="px-4 py-2.5 bg-slate-950/55 border-t border-slate-800/70 flex items-center justify-between gap-2 flex-wrap text-xs text-slate-300">
           <span>{weatherMeta.subtitle}</span>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-3 shrink-0 flex-wrap">
+            <button
+              type="button"
+              onClick={onOpenMiniGames}
+              data-testid="open-minigames-btn"
+              className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 font-semibold transition-colors cursor-pointer"
+            >
+              <Gamepad2 className="w-3.5 h-3.5" />
+              Ruang Bermain
+            </button>
             <button
               type="button"
               onClick={onOpenWardrobe}
