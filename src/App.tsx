@@ -13,12 +13,10 @@ import {
   X,
 } from 'lucide-react'
 import { BreathingModal } from './components/BreathingModal'
-import { CounterSwitchModal } from './components/CounterSwitchModal'
 import { DailyQuestsCard } from './components/DailyQuestsCard'
 import { MiniGamesModal } from './components/games/MiniGamesModal'
 import { FireflyAffirmationCard } from './components/FireflyAffirmationCard'
 import { GentleInsights } from './components/GentleInsights'
-import { GroundingModal } from './components/GroundingModal'
 import { LumaSanctuary } from './components/LumaSanctuary'
 import { NoteCard } from './components/NoteCard'
 import { ParkedThoughtsCard } from './components/ParkedThoughtsCard'
@@ -28,22 +26,18 @@ import { SleepWindDownModal } from './components/SleepWindDownModal'
 import { TimeCapsuleCard } from './components/TimeCapsuleCard'
 import { WardrobeModal } from './components/WardrobeModal'
 import type {
-  CounterChoiceId,
   FilterTab,
   LumaWardrobe,
   MiniGameId,
   MoodTag,
   QuietLoopState,
-  QuietNote,
 } from './types/quietloop'
 import {
   addNoteToState,
   addTimeCapsuleInState,
   calculateLevel,
   completeBreathingInState,
-  completeCounterSwitchInState,
   completeDailyQuestInState,
-  completeGroundingInState,
   completeMiniGameInState,
   completeSleepWindDownInState,
   DEFAULT_WARDROBE,
@@ -80,11 +74,6 @@ export function App() {
     undefined
   )
   const [isBreathingOpen, setIsBreathingOpen] = useState(false)
-  const [isGroundingOpen, setIsGroundingOpen] = useState(false)
-  const [isCounterGameOpen, setIsCounterGameOpen] = useState(false)
-  const [counterTargetNote, setCounterTargetNote] = useState<QuietNote | undefined>(
-    undefined
-  )
   const [isWardrobeOpen, setIsWardrobeOpen] = useState(false)
   const [isSleepOpen, setIsSleepOpen] = useState(false)
   const [isMiniGamesOpen, setIsMiniGamesOpen] = useState(false)
@@ -223,11 +212,6 @@ export function App() {
     soundscape.playChime('soft')
   }
 
-  const handleCompleteGrounding = () => {
-    setState((prev) => completeGroundingInState(prev))
-    soundscape.playChime('soft')
-  }
-
   const handleParkNote = (noteId: string) => {
     setState((prev) => parkNoteInState(prev, noteId))
     soundscape.playChime('soft')
@@ -253,20 +237,6 @@ export function App() {
 
   const handleCompleteSleep = (closingThought?: string) => {
     setState((prev) => completeSleepWindDownInState(prev, closingThought))
-  }
-
-  const handleOpenCounterGame = (note?: QuietNote) => {
-    setCounterTargetNote(note)
-    setIsCounterGameOpen(true)
-  }
-
-  const handleCompleteCounterGame = (payload: {
-    scenarioTitle: string
-    choiceId: CounterChoiceId
-    linkedNoteId?: string
-  }) => {
-    setState((prev) => completeCounterSwitchInState(prev, payload))
-    soundscape.playChime('soft')
   }
 
   const handleCompleteMiniGame = (payload: {
@@ -460,10 +430,7 @@ export function App() {
               clarityXP={state.clarityXP}
               levelInfo={levelInfo}
               wardrobe={wardrobe}
-              onOpenBreathing={() => handleOpenBreathing(undefined)}
-              onOpenGrounding={() => setIsGroundingOpen(true)}
               onOpenWardrobe={() => setIsWardrobeOpen(true)}
-              onOpenCounterGame={() => handleOpenCounterGame(undefined)}
               onOpenMiniGames={() => setIsMiniGamesOpen(true)}
             />
             <DailyQuestsCard
@@ -568,7 +535,6 @@ export function App() {
                       note={note}
                       onReflect={handleReflectNote}
                       onBreathe={(id) => handleOpenBreathing(id)}
-                      onCounterSwitch={(n) => handleOpenCounterGame(n)}
                       onPark={handleParkNote}
                       onRelease={handleReleaseNote}
                     />
@@ -627,12 +593,6 @@ export function App() {
         onComplete={handleCompleteBreathing}
       />
 
-      <GroundingModal
-        isOpen={isGroundingOpen}
-        onClose={() => setIsGroundingOpen(false)}
-        onComplete={handleCompleteGrounding}
-      />
-
       <WardrobeModal
         isOpen={isWardrobeOpen}
         wardrobe={wardrobe}
@@ -644,14 +604,6 @@ export function App() {
         isOpen={isSleepOpen}
         onClose={() => setIsSleepOpen(false)}
         onComplete={handleCompleteSleep}
-      />
-
-      <CounterSwitchModal
-        isOpen={isCounterGameOpen}
-        targetNote={counterTargetNote}
-        completedCount={(state.counterSwitchLogs ?? []).length}
-        onClose={() => setIsCounterGameOpen(false)}
-        onComplete={handleCompleteCounterGame}
       />
 
       <MiniGamesModal

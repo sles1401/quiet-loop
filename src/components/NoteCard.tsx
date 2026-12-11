@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Check, Clock, PauseCircle, Scale, Sparkles, Wind } from 'lucide-react'
+import { Check, Clock, Scale, Sparkles, Wind } from 'lucide-react'
 import type { QuietNote } from '../types/quietloop'
 import { MOOD_OPTIONS } from '../utils/gameLogic'
 
@@ -7,7 +7,6 @@ interface NoteCardProps {
   note: QuietNote
   onReflect: (noteId: string, fact: string, assumption: string) => void
   onBreathe: (noteId: string) => void
-  onCounterSwitch: (note: QuietNote) => void
   onPark: (noteId: string) => void
   onRelease: (noteId: string) => void
 }
@@ -29,7 +28,6 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   note,
   onReflect,
   onBreathe,
-  onCounterSwitch,
   onPark,
   onRelease,
 }) => {
@@ -210,18 +208,6 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           <Wind className="w-3.5 h-3.5" />
           Tarik Napas 30 Detik
         </button>
-
-        {isFoggy && (
-          <button
-            type="button"
-            onClick={() => onCounterSwitch(note)}
-            data-testid="note-counter-game-btn"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-400/25 text-teal-300 text-xs font-medium transition-colors cursor-pointer"
-          >
-            <PauseCircle className="w-3.5 h-3.5" />
-            Jeda 1 Detik
-          </button>
-        )}
 
         {isFoggy && (
           <button

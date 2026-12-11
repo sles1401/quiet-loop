@@ -39,8 +39,6 @@
 - **Lepaskan Catatan:** Mengarsipkan/menghapus catatan dengan animasi kunang-kunang (`fogLoad -1` jika masih berkabut, `clarityXP +10`, `fireflyCount +1`), dilengkapi **Undo Toast 5 detik** untuk membatalkan jika tidak sengaja terklik.
 
 ### C. Fitur Pendamping Ketenangan & *Cozy RPG*
-- **Panduan Grounding 5-4-3-2-1** (`src/components/GroundingModal.tsx`): Mode interaktif langkah demi langkah (**5 lihat → 4 sentuh → 3 dengar → 2 cium → 1 sensasi tubuh**) dengan gelembung tap tanpa wajib mengetik (`clarityXP +15`).
-- **Mini-Game "Jeda 1 Detik" (*Counter-Reaction Switch*)** (`src/components/CounterSwitchModal.tsx`): Latihan jeda mikro saat fakta logis sudah diketahui tetapi reaksi emosi/tubuh tetap berkebalikan. Menyajikan kartu skenario (*Fakta yang Diketahui* vs *Reaksi Berkebalikan*), 3 pilihan aksi ringan (*Tunda Dorongan*, *Akui Tanpa Menuruti*, *Langkah Fisik Kecil*), jeda opsional 5 detik, dan hadiah `+10 Clarity XP` (serta `-1 fogLoad` jika ditautkan ke catatan berkabut).
 - **Ruang Bermain Tenang — 10 Mini-Game** (`src/components/games/MiniGamesModal.tsx` & `src/components/games/GameShell.tsx`): Hub mini-game non-punitive dengan filter suasana (*Reaksi Berkebalikan*, *Kepala Penuh & Muter*, *Kosong & Tegang*):
   1. *Jeda 1 Detik*, 2. *Pangkas Akar Pikiran*, 3. *Pemilah Kabut*, 4. *Rakit Napas & Kunang-Kunang* (`+1` kunang-kunang), 5. *Timbangan Kendali*, 6. *Teropong 5 Tahun*, 7. *Alih Bahasa Batin*, 8. *Radar Tubuh*, 9. *Botol Titip Esok* (terhubung ke *Kotak Titip Pikiran*), 10. *Jejak Bukti Nyata*.
 - **Misi Harian Lembut** (`src/components/DailyQuestsCard.tsx`): 3 misi ringan harian (*Minum Segelas Air* `+5 XP`, *Tarik Napas 30 Detik* `+10 XP`, *Tuang 1 Isi Kepala* `+5 XP`) yang reset otomatis setiap hari tanpa hukuman *streak*.
