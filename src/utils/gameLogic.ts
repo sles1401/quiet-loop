@@ -174,11 +174,24 @@ export function getTodayDateKey(): string {
   return `${year}-${month}-${day}`
 }
 
+export const AFFIRMATION_CARDS: string[] = [
+  'Kamu tidak harus membereskan seluruh hidupmu malam ini. Cukup bernapas untuk menit ini saja.',
+  'Perasaan berat itu valid, bukan tanda kamu lemah. Kamu sedang berjuang dengan caramu sendiri.',
+  'Pikiran yang muter-muter bukan berarti semuanya benar-benar terjadi. Tarik napas, kamu aman sekarang.',
+  'Istirahat bukan kemalasan. Bahkan lentera pun perlu diisi ulang cahayanya.',
+  'Kamu boleh melangkah pelan. Kemajuan kecil yang tenang tetaplah kemajuan.',
+  'Tidak apa-apa kalau hari ini hanya cukup untuk bertahan. Besok selalu punya ruang baru.',
+  'Kamu berhak mendapat kelembutan yang sama seperti yang sering kamu berikan ke orang lain.',
+]
+
 export function getLumaDialogue(
   weather: WeatherState,
   lastMood?: MoodTag,
   lastAction?: QuietLoopState['lastAction']
 ): string {
+  if (lastAction === 'park') {
+    return 'Sudah aku simpan rapi di Kotak Titip. Malam ini istirahat dulu, biar Luma yang jagain sampai besok.'
+  }
   if (lastAction === 'grounding') {
     return 'Kamu sudah kembali hadir di sini dan saat ini. Kakimu menjejak bumi, dan Luma menemani.'
   }
@@ -237,6 +250,7 @@ export function createInitialState(): QuietLoopState {
       date: getTodayDateKey(),
       completedIds: [],
     },
+    fireflyCount: 0,
   }
 }
 
@@ -384,12 +398,55 @@ export function releaseNoteFromState(state: QuietLoopState, noteId: string): Qui
   const target = state.notes.find((n) => n.id === noteId)
   if (!target) return state
 
-  const wasFoggy = target.status === 'foggy'
+  const wasFoggy = target.status === 'foggy' && !isNoteParked(target)
   return {
     ...state,
     notes: state.notes.filter((n) => n.id !== noteId),
     fogLoad: wasFoggy ? Math.max(0, state.fogLoad - 1) : state.fogLoad,
     clarityXP: state.clarityXP + 10,
+    fireflyCount: (state.fireflyCount ?? 0) + 1,
     lastAction: 'release',
+  }
+}
+
+export function isNoteParked(note: QuietNote): boolean {
+  if (!note.parkedUntil) return false
+  return new Date(note.parkedUntil).getTime() > Date.now()
+}
+
+export function parkNoteInState(
+  state: QuietLoopState,
+  noteId: string,
+  hours = 10
+): QuietLoopState {
+  const target = state.notes.find((n) => n.id === noteId)
+  if (!target || isNoteParked(target)) return state
+
+  const parkedUntil = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString()
+  const wasActiveFoggy = target.status === 'foggy'
+
+  return {
+    ...state,
+    notes: state.notes.map((n) =>
+      n.id === noteId ? { ...n, parkedUntil, updatedAt: new Date().toISOString() } : n
+    ),
+    fogLoad: wasActiveFoggy ? Math.max(0, state.fogLoad - 1) : state.fogLoad,
+    clarityXP: state.clarityXP + 5,
+    lastAction: 'park',
+  }
+}
+
+export function unparkNoteInState(state: QuietLoopState, noteId: string): QuietLoopState {
+  const target = state.notes.find((n) => n.id === noteId)
+  if (!target || !target.parkedUntil) return state
+
+  const isFoggy = target.status === 'foggy'
+  return {
+    ...state,
+    notes: state.notes.map((n) =>
+      n.id === noteId ? { ...n, parkedUntil: undefined, updatedAt: new Date().toISOString() } : n
+    ),
+    fogLoad: isFoggy ? state.fogLoad + 1 : state.fogLoad,
+    lastAction: 'init',
   }
 }

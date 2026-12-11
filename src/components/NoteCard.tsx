@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Check, Scale, Sparkles, Wind } from 'lucide-react'
+import { Check, Clock, Scale, Sparkles, Wind } from 'lucide-react'
 import type { QuietNote } from '../types/quietloop'
 import { MOOD_OPTIONS } from '../utils/gameLogic'
 
@@ -7,6 +7,7 @@ interface NoteCardProps {
   note: QuietNote
   onReflect: (noteId: string, fact: string, assumption: string) => void
   onBreathe: (noteId: string) => void
+  onPark: (noteId: string) => void
   onRelease: (noteId: string) => void
 }
 
@@ -27,6 +28,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   note,
   onReflect,
   onBreathe,
+  onPark,
   onRelease,
 }) => {
   const [isEditingReflect, setIsEditingReflect] = useState(false)
@@ -206,6 +208,18 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           <Wind className="w-3.5 h-3.5" />
           Tarik Napas 30 Detik
         </button>
+
+        {isFoggy && (
+          <button
+            type="button"
+            onClick={() => onPark(note.id)}
+            data-testid="park-note-btn"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-400/25 text-indigo-300 text-xs font-medium transition-colors cursor-pointer"
+          >
+            <Clock className="w-3.5 h-3.5" />
+            Titip ke Luma
+          </button>
+        )}
 
         <button
           type="button"

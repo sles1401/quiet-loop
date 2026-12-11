@@ -22,6 +22,10 @@ export function loadQuietLoopState(): QuietLoopState {
         Array.isArray(parsed.dailyQuests.completedIds)
           ? parsed.dailyQuests
           : createInitialState().dailyQuests,
+      fireflyCount:
+        typeof (parsed as { fireflyCount?: unknown }).fireflyCount === 'number'
+          ? Math.max(0, (parsed as { fireflyCount: number }).fireflyCount)
+          : 0,
     }
   } catch {
     return createInitialState()

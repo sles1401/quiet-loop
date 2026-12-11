@@ -13,10 +13,12 @@ import {
 } from 'lucide-react'
 import { BreathingModal } from './components/BreathingModal'
 import { DailyQuestsCard } from './components/DailyQuestsCard'
+import { FireflyAffirmationCard } from './components/FireflyAffirmationCard'
 import { GentleInsights } from './components/GentleInsights'
 import { GroundingModal } from './components/GroundingModal'
 import { LumaSanctuary } from './components/LumaSanctuary'
 import { NoteCard } from './components/NoteCard'
+import { ParkedThoughtsCard } from './components/ParkedThoughtsCard'
 import { PinLockScreen, PinSetupModal } from './components/PinLockModal'
 import { QuickDumpForm } from './components/QuickDumpForm'
 import type { FilterTab, MoodTag, QuietLoopState } from './types/quietloop'
@@ -29,8 +31,11 @@ import {
   getLumaDialogue,
   getLumaMode,
   getWeatherState,
+  isNoteParked,
+  parkNoteInState,
   reflectNoteInState,
   releaseNoteFromState,
+  unparkNoteInState,
 } from './utils/gameLogic'
 import { soundscape } from './utils/soundscape'
 import {
@@ -109,9 +114,19 @@ export function App() {
     noticeTimerRef.current = window.setTimeout(() => setStatusNotice(null), 4000)
   }
 
+  const activeNotes = useMemo(
+    () => state.notes.filter((note) => !isNoteParked(note)),
+    [state.notes]
+  )
+
+  const parkedNotes = useMemo(
+    () => state.notes.filter((note) => isNoteParked(note)),
+    [state.notes]
+  )
+
   const filteredNotes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
-    return state.notes.filter((note) => {
+    return activeNotes.filter((note) => {
       if (activeFilter === 'foggy' && note.status !== 'foggy') return false
       if (activeFilter === 'clear' && note.status !== 'clear') return false
       if (!q) return true
@@ -121,15 +136,15 @@ export function App() {
         Boolean(note.assumption?.toLowerCase().includes(q))
       )
     })
-  }, [state.notes, activeFilter, searchQuery])
+  }, [activeNotes, activeFilter, searchQuery])
 
   const counts = useMemo(
     () => ({
-      all: state.notes.length,
-      foggy: state.notes.filter((n) => n.status === 'foggy').length,
-      clear: state.notes.filter((n) => n.status === 'clear').length,
+      all: activeNotes.length,
+      foggy: activeNotes.filter((n) => n.status === 'foggy').length,
+      clear: activeNotes.filter((n) => n.status === 'clear').length,
     }),
-    [state.notes]
+    [activeNotes]
   )
 
   const handleToggleSound = () => {
@@ -174,6 +189,15 @@ export function App() {
   const handleCompleteGrounding = () => {
     setState((prev) => completeGroundingInState(prev))
     soundscape.playChime('soft')
+  }
+
+  const handleParkNote = (noteId: string) => {
+    setState((prev) => parkNoteInState(prev, noteId))
+    soundscape.playChime('soft')
+  }
+
+  const handleUnparkNote = (noteId: string) => {
+    setState((prev) => unparkNoteInState(prev, noteId))
   }
 
   const handleReleaseNote = (noteId: string) => {
@@ -351,11 +375,17 @@ export function App() {
               progress={state.dailyQuests}
               onCompleteQuest={handleCompleteDailyQuest}
             />
+            <FireflyAffirmationCard fireflyCount={state.fireflyCount ?? 0} />
           </div>
 
           {/* Right / Bottom Panel: Quick Dump & Reflection Workspace */}
           <div className="lg:col-span-7 flex flex-col gap-5">
             <QuickDumpForm onSubmit={handleAddNote} />
+
+            <ParkedThoughtsCard
+              parkedNotes={parkedNotes}
+              onUnpark={handleUnparkNote}
+            />
 
             <GentleInsights notes={state.notes} />
 
@@ -437,6 +467,7 @@ export function App() {
                       note={note}
                       onReflect={handleReflectNote}
                       onBreathe={(id) => handleOpenBreathing(id)}
+                      onPark={handleParkNote}
                       onRelease={handleReleaseNote}
                     />
                   ))}

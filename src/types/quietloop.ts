@@ -19,6 +19,7 @@ export interface QuietNote {
   updatedAt?: string
   reflectedAt?: string
   breathingCompleted?: boolean
+  parkedUntil?: string
 }
 
 export interface DailyQuestProgress {
@@ -39,10 +40,12 @@ export interface QuietLoopState {
     | 'release'
     | 'quest'
     | 'grounding'
+    | 'park'
     | 'init'
   pinCode: string | null
   pinEnabled: boolean
   dailyQuests?: DailyQuestProgress
+  fireflyCount?: number
 }
 
 export interface LevelInfo {

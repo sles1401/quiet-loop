@@ -216,4 +216,40 @@ describe('QuietLoop UI Integration', () => {
     fireEvent.click(screen.getByTestId('grounding-claim-btn'))
     expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('15')
   })
+
+  it('supports Worry Parking (Titip ke Luma), Firefly Jar count, and Affirmation Card cycling', () => {
+    vi.useFakeTimers()
+    render(<App />)
+
+    // Affirmation card cycling
+    const initialAffirmation = screen.getByTestId('affirmation-text').textContent
+    fireEvent.click(screen.getByTestId('next-affirmation-btn'))
+    expect(screen.getByTestId('affirmation-text').textContent).not.toBe(initialAffirmation)
+
+    // Add a heavy note and park it
+    fireEvent.change(screen.getByTestId('note-input'), {
+      target: { value: 'Pikiran untuk besok pagi' },
+    })
+    fireEvent.click(screen.getByTestId('submit-note-btn'))
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('1')
+
+    fireEvent.click(screen.getByTestId('park-note-btn'))
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('0')
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('10') // 5 + 5
+    expect(screen.getByTestId('parked-thoughts-card')).toBeInTheDocument()
+
+    // Expand parked thoughts and unpark it
+    fireEvent.click(screen.getByTestId('parked-thoughts-toggle'))
+    const unparkBtn = screen.getByRole('button', { name: /Ambil Lagi/i })
+    fireEvent.click(unparkBtn)
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('1')
+
+    // Release note and check firefly jar increments
+    fireEvent.click(screen.getByTestId('release-note-btn'))
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+    expect(screen.getByTestId('firefly-count-value')).toHaveTextContent('1')
+    vi.useRealTimers()
+  })
 })
