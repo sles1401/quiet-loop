@@ -11,6 +11,7 @@ import {
   reflectNoteInState,
   releaseNoteFromState,
 } from '../utils/gameLogic'
+import { parseQuietLoopBackup } from '../utils/storage'
 
 describe('QuietLoop Game Mechanics', () => {
   it('increases fogLoad +1 and clarityXP +5 for heavy/looping notes and updates weather', () => {
@@ -125,5 +126,65 @@ describe('QuietLoop UI Integration', () => {
     fireEvent.click(screen.getByTestId('save-pin-btn'))
 
     expect(screen.getByTestId('pin-lock-toggle')).toHaveTextContent('PIN Aktif')
+  })
+
+  it('supports Ctrl+Enter submit, search filter, gentle insights, and undo release', () => {
+    vi.useFakeTimers()
+    render(<App />)
+
+    // Submit using Ctrl+Enter
+    const input = screen.getByTestId('note-input')
+    fireEvent.change(input, { target: { value: 'Pikiran tentang deadline proyek' } })
+    fireEvent.keyDown(input, { key: 'Enter', ctrlKey: true })
+
+    expect(screen.getByTestId('gentle-insights')).toBeInTheDocument()
+    expect(screen.getByTestId('notes-list')).toHaveTextContent('deadline proyek')
+
+    // Search filter
+    fireEvent.change(screen.getByTestId('search-notes-input'), {
+      target: { value: 'tidak-ada' },
+    })
+    expect(screen.getByTestId('empty-notes-state')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByTestId('search-notes-input'), {
+      target: { value: 'deadline' },
+    })
+    expect(screen.getByTestId('notes-list')).toBeInTheDocument()
+
+    // Release and Undo
+    fireEvent.click(screen.getByTestId('release-note-btn'))
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+    expect(screen.getByTestId('undo-release-toast')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('undo-release-btn'))
+
+    expect(screen.getByTestId('notes-list')).toHaveTextContent('deadline proyek')
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('1')
+    vi.useRealTimers()
+  })
+
+  it('parses valid JSON backup and rejects invalid JSON', () => {
+    const base = createInitialState()
+    expect(parseQuietLoopBackup('invalid-json', base)).toBeNull()
+
+    const validJson = JSON.stringify({
+      app: 'QuietLoop',
+      clarityXP: 45,
+      fogLoad: 1,
+      notes: [
+        {
+          id: 'n1',
+          content: 'Catatan pulihan',
+          mood: 'heavy',
+          status: 'foggy',
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    })
+    const restored = parseQuietLoopBackup(validJson, base)
+    expect(restored).not.toBeNull()
+    expect(restored?.notes).toHaveLength(1)
+    expect(restored?.clarityXP).toBe(45)
   })
 })

@@ -1,6 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Download, Lock, MoonStar, Unlock } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Download,
+  Lock,
+  MoonStar,
+  RotateCcw,
+  Search,
+  Unlock,
+  Upload,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react'
 import { BreathingModal } from './components/BreathingModal'
+import { GentleInsights } from './components/GentleInsights'
 import { LumaSanctuary } from './components/LumaSanctuary'
 import { NoteCard } from './components/NoteCard'
 import { PinLockScreen, PinSetupModal } from './components/PinLockModal'
@@ -16,9 +28,11 @@ import {
   reflectNoteInState,
   releaseNoteFromState,
 } from './utils/gameLogic'
+import { soundscape } from './utils/soundscape'
 import {
   exportQuietLoopBackup,
   loadQuietLoopState,
+  parseQuietLoopBackup,
   saveQuietLoopState,
 } from './utils/storage'
 
@@ -31,6 +45,7 @@ const FILTER_TABS: { id: FilterTab; label: string; testId: string }[] = [
 export function App() {
   const [state, setState] = useState<QuietLoopState>(() => loadQuietLoopState())
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all')
+  const [searchQuery, setSearchQuery] = useState('')
   const [breathingTargetNoteId, setBreathingTargetNoteId] = useState<string | undefined>(
     undefined
   )
@@ -40,6 +55,13 @@ export function App() {
     const initial = loadQuietLoopState()
     return Boolean(initial.pinEnabled && initial.pinCode)
   })
+  const [soundEnabled, setSoundEnabled] = useState(false)
+  const [undoSnapshot, setUndoSnapshot] = useState<QuietLoopState | null>(null)
+  const [statusNotice, setStatusNotice] = useState<string | null>(null)
+
+  const undoTimerRef = useRef<number | null>(null)
+  const noticeTimerRef = useRef<number | null>(null)
+  const importInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     saveQuietLoopState(state)
@@ -62,15 +84,39 @@ export function App() {
     [state.clarityXP]
   )
 
+  useEffect(() => {
+    if (soundEnabled) {
+      soundscape.updateWeather(weather)
+    }
+  }, [weather, soundEnabled])
+
+  useEffect(() => {
+    return () => {
+      soundscape.stop()
+      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current)
+      if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current)
+    }
+  }, [])
+
+  const showNotice = (msg: string) => {
+    setStatusNotice(msg)
+    if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current)
+    noticeTimerRef.current = window.setTimeout(() => setStatusNotice(null), 4000)
+  }
+
   const filteredNotes = useMemo(() => {
-    if (activeFilter === 'foggy') {
-      return state.notes.filter((n) => n.status === 'foggy')
-    }
-    if (activeFilter === 'clear') {
-      return state.notes.filter((n) => n.status === 'clear')
-    }
-    return state.notes
-  }, [state.notes, activeFilter])
+    const q = searchQuery.trim().toLowerCase()
+    return state.notes.filter((note) => {
+      if (activeFilter === 'foggy' && note.status !== 'foggy') return false
+      if (activeFilter === 'clear' && note.status !== 'clear') return false
+      if (!q) return true
+      return (
+        note.content.toLowerCase().includes(q) ||
+        Boolean(note.fact?.toLowerCase().includes(q)) ||
+        Boolean(note.assumption?.toLowerCase().includes(q))
+      )
+    })
+  }, [state.notes, activeFilter, searchQuery])
 
   const counts = useMemo(
     () => ({
@@ -80,6 +126,16 @@ export function App() {
     }),
     [state.notes]
   )
+
+  const handleToggleSound = () => {
+    if (soundEnabled) {
+      soundscape.stop()
+      setSoundEnabled(false)
+    } else {
+      soundscape.start(weather)
+      setSoundEnabled(true)
+    }
+  }
 
   const handleAddNote = (payload: {
     content: string
@@ -92,6 +148,7 @@ export function App() {
 
   const handleReflectNote = (noteId: string, fact: string, assumption: string) => {
     setState((prev) => reflectNoteInState(prev, noteId, fact, assumption))
+    soundscape.playChime('soft')
   }
 
   const handleOpenBreathing = (noteId?: string) => {
@@ -101,10 +158,45 @@ export function App() {
 
   const handleCompleteBreathing = () => {
     setState((prev) => completeBreathingInState(prev, breathingTargetNoteId))
+    soundscape.playChime('soft')
   }
 
   const handleReleaseNote = (noteId: string) => {
-    setState((prev) => releaseNoteFromState(prev, noteId))
+    setState((prev) => {
+      setUndoSnapshot(prev)
+      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current)
+      undoTimerRef.current = window.setTimeout(() => {
+        setUndoSnapshot(null)
+      }, 5000)
+      return releaseNoteFromState(prev, noteId)
+    })
+    soundscape.playChime('release')
+  }
+
+  const handleUndoRelease = () => {
+    if (!undoSnapshot) return
+    setState(undoSnapshot)
+    setUndoSnapshot(null)
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current)
+  }
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    try {
+      const text = await file.text()
+      const restored = parseQuietLoopBackup(text, state)
+      if (!restored) {
+        showNotice('File backup tidak valid. Pastikan format JSON dari QuietLoop.')
+        return
+      }
+      setState(restored)
+      showNotice(`Berhasil memulihkan ${restored.notes.length} catatan dari backup.`)
+    } catch {
+      showNotice('Gagal membaca file backup.')
+    }
   }
 
   const handleSavePin = (pin: string) => {
@@ -136,7 +228,7 @@ export function App() {
 
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 bg-[#0F172A]/85 backdrop-blur-md border-b border-slate-800/80">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.18)]">
               <MoonStar className="w-5 h-5" />
@@ -151,23 +243,64 @@ export function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              data-testid="sound-toggle-btn"
+              aria-pressed={soundEnabled}
+              title={soundEnabled ? 'Matikan suara alam' : 'Nyalakan suara alam lembut'}
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+                soundEnabled
+                  ? 'bg-sky-500/15 border-sky-400/35 text-sky-200 hover:bg-sky-500/25'
+                  : 'bg-slate-800/80 border-slate-700/70 text-slate-300 hover:bg-slate-700/80'
+              }`}
+            >
+              {soundEnabled ? (
+                <Volume2 className="w-3.5 h-3.5" />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5" />
+              )}
+              <span className="hidden md:inline">
+                {soundEnabled ? 'Suara Aktif' : 'Suara Alam'}
+              </span>
+            </button>
+
+            <input
+              ref={importInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={handleImportFile}
+              data-testid="import-backup-input"
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => importInputRef.current?.click()}
+              data-testid="import-backup-btn"
+              title="Pulihkan cadangan catatan (JSON)"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/70 text-slate-300 text-xs font-medium transition-colors cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">Impor</span>
+            </button>
+
             <button
               type="button"
               onClick={() => exportQuietLoopBackup(state)}
               data-testid="export-backup-btn"
               title="Ekspor cadangan catatan (JSON)"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/70 text-slate-300 text-xs font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/70 text-slate-300 text-xs font-medium transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Backup JSON</span>
+              <span className="hidden lg:inline">Backup</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsPinModalOpen(true)}
               data-testid="pin-lock-toggle"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
                 state.pinEnabled
                   ? 'bg-amber-400/15 border-amber-400/35 text-amber-200 hover:bg-amber-400/25'
                   : 'bg-slate-800/80 border-slate-700/70 text-slate-300 hover:bg-slate-700/80'
@@ -201,12 +334,14 @@ export function App() {
           </div>
 
           {/* Right / Bottom Panel: Quick Dump & Reflection Workspace */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
+          <div className="lg:col-span-7 flex flex-col gap-5">
             <QuickDumpForm onSubmit={handleAddNote} />
 
-            {/* Archive Filter Tabs & Note List */}
+            <GentleInsights notes={state.notes} />
+
+            {/* Archive Filter Tabs, Search & Note List */}
             <section aria-label="Daftar Catatan Tenang" className="flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div
                   role="tablist"
                   aria-label="Filter status catatan"
@@ -236,6 +371,20 @@ export function App() {
                     )
                   })}
                 </div>
+
+                {state.notes.length > 0 && (
+                  <div className="relative flex-1 min-w-[180px] max-w-xs">
+                    <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      data-testid="search-notes-input"
+                      placeholder="Cari catatan..."
+                      className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 focus:border-amber-400/60 text-xs text-slate-200 placeholder:text-slate-500 outline-none"
+                    />
+                  </div>
+                )}
               </div>
 
               {filteredNotes.length === 0 ? (
@@ -244,14 +393,18 @@ export function App() {
                   className="rounded-3xl border border-dashed border-slate-700/70 bg-slate-900/40 p-8 text-center"
                 >
                   <p className="text-sm font-medium text-slate-300">
-                    {activeFilter === 'foggy'
+                    {searchQuery.trim()
+                      ? 'Tidak ada catatan yang cocok dengan pencarianmu.'
+                      : activeFilter === 'foggy'
                       ? 'Belum ada catatan yang masih berkabut.'
                       : activeFilter === 'clear'
                       ? 'Belum ada catatan di arsip jernih.'
                       : 'Ruang catatanmu masih kosong dan tenang.'}
                   </p>
                   <p className="text-xs text-slate-500 mt-1">
-                    {activeFilter === 'all'
+                    {searchQuery.trim()
+                      ? 'Coba kata kunci lain atau hapus pencarian.'
+                      : activeFilter === 'all'
                       ? 'Kalau ada pikiran yang berputar, tuangkan saja di atas. Luma siap menemani.'
                       : 'Coba lihat tab "Semua Catatan" atau tuangkan pikiran baru.'}
                   </p>
@@ -273,6 +426,46 @@ export function App() {
           </div>
         </div>
       </main>
+
+      {/* Floating Toasts (Undo Release / Import Status) */}
+      {(undoSnapshot || statusNotice) && (
+        <div className="fixed bottom-5 right-5 z-40 flex flex-col gap-2 max-w-sm">
+          {undoSnapshot && (
+            <div
+              data-testid="undo-release-toast"
+              className="flex items-center gap-3 bg-[#1E293B] border border-amber-400/35 rounded-2xl px-4 py-3 shadow-2xl text-xs text-slate-200"
+            >
+              <span>Catatan dilepaskan menjadi kunang-kunang.</span>
+              <button
+                type="button"
+                onClick={handleUndoRelease}
+                data-testid="undo-release-btn"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 font-semibold shrink-0 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Batalkan
+              </button>
+            </div>
+          )}
+
+          {statusNotice && (
+            <div
+              data-testid="status-notice-toast"
+              className="flex items-center justify-between gap-3 bg-[#1E293B] border border-slate-700 rounded-2xl px-4 py-3 shadow-2xl text-xs text-slate-200"
+            >
+              <span>{statusNotice}</span>
+              <button
+                type="button"
+                onClick={() => setStatusNotice(null)}
+                aria-label="Tutup notifikasi"
+                className="text-slate-400 hover:text-slate-200 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Modals */}
       <BreathingModal

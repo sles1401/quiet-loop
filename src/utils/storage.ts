@@ -49,3 +49,48 @@ export function exportQuietLoopBackup(state: QuietLoopState): void {
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
 }
+
+export function parseQuietLoopBackup(
+  rawJson: string,
+  currentState: QuietLoopState
+): QuietLoopState | null {
+  try {
+    const parsed = JSON.parse(rawJson) as {
+      app?: string
+      notes?: unknown
+      clarityXP?: unknown
+      fogLoad?: unknown
+    }
+    if (!parsed || !Array.isArray(parsed.notes)) {
+      return null
+    }
+
+    const validNotes = parsed.notes.filter(
+      (item): item is QuietLoopState['notes'][number] =>
+        Boolean(
+          item &&
+            typeof item === 'object' &&
+            typeof (item as { id?: unknown }).id === 'string' &&
+            typeof (item as { content?: unknown }).content === 'string' &&
+            typeof (item as { mood?: unknown }).mood === 'string' &&
+            typeof (item as { status?: unknown }).status === 'string' &&
+            typeof (item as { createdAt?: unknown }).createdAt === 'string'
+        )
+    )
+
+    const computedFog = validNotes.filter((n) => n.status === 'foggy').length
+    const importedXP =
+      typeof parsed.clarityXP === 'number' ? Math.max(0, parsed.clarityXP) : currentState.clarityXP
+
+    return {
+      ...currentState,
+      notes: validNotes,
+      fogLoad:
+        typeof parsed.fogLoad === 'number' ? Math.max(0, parsed.fogLoad) : computedFog,
+      clarityXP: Math.max(currentState.clarityXP, importedXP),
+      lastAction: 'init',
+    }
+  } catch {
+    return null
+  }
+}

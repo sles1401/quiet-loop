@@ -237,6 +237,30 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
             <circle cx="168" cy="130" r="2.2" fill="#F59E0B" opacity="0.35" />
             <circle cx="192" cy="130" r="2.2" fill="#F59E0B" opacity="0.35" />
 
+            {/* Cosmetic Lv.2+: Cozy Warm Scarf */}
+            {levelInfo.level >= 2 && (
+              <g data-testid="luma-cosmetic-scarf">
+                <path
+                  d="M161 138 Q180 146 199 138 Q198 144 180 149 Q162 144 161 138 Z"
+                  fill="#F59E0B"
+                  opacity="0.9"
+                />
+                <path
+                  d="M188 143 L194 156 L186 157 L183 145 Z"
+                  fill="#D97706"
+                />
+              </g>
+            )}
+
+            {/* Cosmetic Lv.4+: Starlight Crown Shimmer */}
+            {levelInfo.level >= 4 && (
+              <g data-testid="luma-cosmetic-crown">
+                <circle cx="180" cy="95" r="2.2" fill="#FDE68A" className="animate-twinkle" />
+                <circle cx="171" cy="98" r="1.4" fill="#38BDF8" className="animate-twinkle" />
+                <circle cx="189" cy="98" r="1.4" fill="#38BDF8" className="animate-twinkle" />
+              </g>
+            )}
+
             {/* Mode-specific Props */}
             {lumaMode === 'tea' && (
               <g>
@@ -276,6 +300,29 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
               </g>
             )}
           </g>
+
+          {/* Cosmetic Lv.3+: Sanctuary Fireflies */}
+          {levelInfo.level >= 3 && (
+            <g data-testid="luma-cosmetic-fireflies">
+              <circle cx="84" cy="142" r="2" fill="#FDE68A" className="animate-twinkle" />
+              <circle
+                cx="276"
+                cy="132"
+                r="2.2"
+                fill="#FBBF24"
+                className="animate-twinkle"
+                style={{ animationDelay: '0.9s' }}
+              />
+              <circle
+                cx="248"
+                cy="158"
+                r="1.7"
+                fill="#FEF08A"
+                className="animate-twinkle"
+                style={{ animationDelay: '1.6s' }}
+              />
+            </g>
+          )}
 
           {/* Drifting Fog Layers (thick_fog) */}
           {weather === 'thick_fog' && (
@@ -371,9 +418,21 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
         </div>
       </div>
 
-      <p className="text-xs text-slate-400 -mt-2 px-1">
-        Gelar saat ini: <span className="text-slate-200 font-medium">{levelInfo.title}</span>
-      </p>
+      <div className="-mt-2 px-1 flex items-center justify-between gap-2 flex-wrap text-xs text-slate-400">
+        <span>
+          Gelar saat ini:{' '}
+          <span className="text-slate-200 font-medium">{levelInfo.title}</span>
+        </span>
+        {levelInfo.level >= 2 && (
+          <span className="text-[11px] text-amber-300/90">
+            {levelInfo.level >= 4
+              ? '✦ Syal + Kunang-kunang + Mahkota Bintang'
+              : levelInfo.level >= 3
+              ? '✦ Syal + Kunang-kunang Suaka'
+              : '✦ Syal Hangat Terbuka'}
+          </span>
+        )}
+      </div>
     </section>
   )
 }

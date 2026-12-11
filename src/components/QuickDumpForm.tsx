@@ -24,8 +24,8 @@ export const QuickDumpForm: React.FC<QuickDumpFormProps> = ({ onSubmit }) => {
     textareaRef.current?.focus()
   }, [])
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleSubmit = (e?: React.FormEvent) => {
+    e?.preventDefault()
     if (!content.trim()) return
 
     onSubmit({
@@ -40,6 +40,13 @@ export const QuickDumpForm: React.FC<QuickDumpFormProps> = ({ onSubmit }) => {
     setAssumption('')
     setShowUnravel(false)
     textareaRef.current?.focus()
+  }
+
+  const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault()
+      handleSubmit()
+    }
   }
 
   return (
@@ -69,6 +76,7 @@ export const QuickDumpForm: React.FC<QuickDumpFormProps> = ({ onSubmit }) => {
           ref={textareaRef}
           value={content}
           onChange={(e) => setContent(e.target.value)}
+          onKeyDown={handleTextareaKeyDown}
           data-testid="note-input"
           rows={4}
           placeholder="Contoh: Aku takut presentasi besok bakal berantakan dan semua orang kecewa..."
@@ -162,12 +170,15 @@ export const QuickDumpForm: React.FC<QuickDumpFormProps> = ({ onSubmit }) => {
       </div>
 
       {/* Submit Button */}
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <span className="text-[11px] text-slate-500 hidden sm:inline">
+          Tips: Tekan <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-mono text-[10px]">Ctrl+Enter</kbd> untuk tuang cepat
+        </span>
         <button
           type="submit"
           disabled={!content.trim()}
           data-testid="submit-note-btn"
-          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:bg-slate-700 disabled:text-slate-500 text-slate-950 font-semibold text-sm transition-all shadow-lg shadow-amber-400/10 cursor-pointer disabled:cursor-not-allowed"
+          className="w-full sm:w-auto sm:ml-auto px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:bg-slate-700 disabled:text-slate-500 text-slate-950 font-semibold text-sm transition-all shadow-lg shadow-amber-400/10 cursor-pointer disabled:cursor-not-allowed"
         >
           Tuangkan ke QuietLoop
         </button>
