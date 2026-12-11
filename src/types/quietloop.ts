@@ -21,14 +21,27 @@ export interface QuietNote {
   breathingCompleted?: boolean
 }
 
+export interface DailyQuestProgress {
+  date: string
+  completedIds: string[]
+}
+
 export interface QuietLoopState {
   notes: QuietNote[]
   fogLoad: number
   clarityXP: number
   lastMood?: MoodTag
-  lastAction?: 'dump_heavy' | 'dump_light' | 'reflect' | 'breathe' | 'release' | 'init'
+  lastAction?:
+    | 'dump_heavy'
+    | 'dump_light'
+    | 'reflect'
+    | 'breathe'
+    | 'release'
+    | 'quest'
+    | 'init'
   pinCode: string | null
   pinEnabled: boolean
+  dailyQuests?: DailyQuestProgress
 }
 
 export interface LevelInfo {

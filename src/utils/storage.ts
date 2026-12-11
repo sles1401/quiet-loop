@@ -16,6 +16,12 @@ export function loadQuietLoopState(): QuietLoopState {
       lastAction: parsed.lastAction ?? 'init',
       pinCode: typeof parsed.pinCode === 'string' ? parsed.pinCode : null,
       pinEnabled: Boolean(parsed.pinEnabled && parsed.pinCode),
+      dailyQuests:
+        parsed.dailyQuests &&
+        typeof parsed.dailyQuests.date === 'string' &&
+        Array.isArray(parsed.dailyQuests.completedIds)
+          ? parsed.dailyQuests
+          : createInitialState().dailyQuests,
     }
   } catch {
     return createInitialState()

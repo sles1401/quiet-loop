@@ -187,4 +187,18 @@ describe('QuietLoop UI Integration', () => {
     expect(restored?.notes).toHaveLength(1)
     expect(restored?.clarityXP).toBe(45)
   })
+
+  it('completes daily quests and awards Clarity XP once per day', () => {
+    render(<App />)
+
+    expect(screen.getByTestId('daily-quests-count')).toHaveTextContent('0/3 selesai')
+    fireEvent.click(screen.getByTestId('daily-quest-hydrate'))
+
+    expect(screen.getByTestId('daily-quests-count')).toHaveTextContent('1/3 selesai')
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('5')
+
+    // Clicking again does not double-award XP
+    fireEvent.click(screen.getByTestId('daily-quest-hydrate'))
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('5')
+  })
 })

@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import { BreathingModal } from './components/BreathingModal'
+import { DailyQuestsCard } from './components/DailyQuestsCard'
 import { GentleInsights } from './components/GentleInsights'
 import { LumaSanctuary } from './components/LumaSanctuary'
 import { NoteCard } from './components/NoteCard'
@@ -22,6 +23,7 @@ import {
   addNoteToState,
   calculateLevel,
   completeBreathingInState,
+  completeDailyQuestInState,
   getLumaDialogue,
   getLumaMode,
   getWeatherState,
@@ -158,6 +160,11 @@ export function App() {
 
   const handleCompleteBreathing = () => {
     setState((prev) => completeBreathingInState(prev, breathingTargetNoteId))
+    soundscape.playChime('soft')
+  }
+
+  const handleCompleteDailyQuest = (questId: string) => {
+    setState((prev) => completeDailyQuestInState(prev, questId))
     soundscape.playChime('soft')
   }
 
@@ -320,8 +327,8 @@ export function App() {
       {/* Main 2-Column Layout */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left / Top Panel: Luma Sanctuary */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24">
+          {/* Left / Top Panel: Luma Sanctuary & Daily Quests */}
+          <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col gap-5">
             <LumaSanctuary
               weather={weather}
               lumaMode={lumaMode}
@@ -330,6 +337,10 @@ export function App() {
               clarityXP={state.clarityXP}
               levelInfo={levelInfo}
               onOpenBreathing={() => handleOpenBreathing(undefined)}
+            />
+            <DailyQuestsCard
+              progress={state.dailyQuests}
+              onCompleteQuest={handleCompleteDailyQuest}
             />
           </div>
 

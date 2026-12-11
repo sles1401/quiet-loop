@@ -138,11 +138,50 @@ export function getLumaMode(weather: WeatherState, lastMood?: MoodTag, lastActio
   return 'calm'
 }
 
+export interface DailyQuestItem {
+  id: string
+  title: string
+  description: string
+  xp: number
+}
+
+export const DAILY_QUESTS: DailyQuestItem[] = [
+  {
+    id: 'hydrate',
+    title: 'Minum Segelas Air',
+    description: 'Beri jeda 10 detik untuk minum air putih pelan-pelan.',
+    xp: 5,
+  },
+  {
+    id: 'breathe_once',
+    title: 'Tarik Napas 30 Detik',
+    description: 'Ikuti ritme 4-4-4 bersama Luma sekali hari ini.',
+    xp: 10,
+  },
+  {
+    id: 'gentle_note',
+    title: 'Tuang 1 Isi Kepala',
+    description: 'Tulis satu hal yang mengganjal atau kamu syukuri hari ini.',
+    xp: 5,
+  },
+]
+
+export function getTodayDateKey(): string {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
 export function getLumaDialogue(
   weather: WeatherState,
   lastMood?: MoodTag,
   lastAction?: QuietLoopState['lastAction']
 ): string {
+  if (lastAction === 'quest') {
+    return 'Satu langkah kecil selesai! Tidak perlu terburu-buru, Luma ikut senang melihatmu merawat diri.'
+  }
   if (lastAction === 'breathe') {
     return 'Napasmu terasa lebih teratur sekarang. Tidak apa-apa melangkah pelan-pelan.'
   }
@@ -191,6 +230,34 @@ export function createInitialState(): QuietLoopState {
     lastAction: 'init',
     pinCode: null,
     pinEnabled: false,
+    dailyQuests: {
+      date: getTodayDateKey(),
+      completedIds: [],
+    },
+  }
+}
+
+export function completeDailyQuestInState(
+  state: QuietLoopState,
+  questId: string
+): QuietLoopState {
+  const quest = DAILY_QUESTS.find((q) => q.id === questId)
+  if (!quest) return state
+
+  const today = getTodayDateKey()
+  const currentCompleted =
+    state.dailyQuests?.date === today ? state.dailyQuests.completedIds : []
+
+  if (currentCompleted.includes(questId)) return state
+
+  return {
+    ...state,
+    clarityXP: state.clarityXP + quest.xp,
+    lastAction: 'quest',
+    dailyQuests: {
+      date: today,
+      completedIds: [...currentCompleted, questId],
+    },
   }
 }
 
