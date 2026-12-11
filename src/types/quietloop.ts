@@ -38,6 +38,7 @@ export interface QuietLoopState {
     | 'breathe'
     | 'release'
     | 'quest'
+    | 'grounding'
     | 'init'
   pinCode: string | null
   pinEnabled: boolean

@@ -201,4 +201,19 @@ describe('QuietLoop UI Integration', () => {
     fireEvent.click(screen.getByTestId('daily-quest-hydrate'))
     expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('5')
   })
+
+  it('guides through Grounding 5-4-3-2-1 modal and awards +15 Clarity XP', () => {
+    render(<App />)
+
+    fireEvent.click(screen.getByTestId('sanctuary-grounding-btn'))
+    expect(screen.getByTestId('grounding-modal')).toBeInTheDocument()
+
+    // Step through 5 -> 4 -> 3 -> 2 -> 1
+    for (let i = 0; i < 5; i++) {
+      fireEvent.click(screen.getByTestId('grounding-next-btn'))
+    }
+
+    fireEvent.click(screen.getByTestId('grounding-claim-btn'))
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('15')
+  })
 })

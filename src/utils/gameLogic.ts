@@ -179,6 +179,9 @@ export function getLumaDialogue(
   lastMood?: MoodTag,
   lastAction?: QuietLoopState['lastAction']
 ): string {
+  if (lastAction === 'grounding') {
+    return 'Kamu sudah kembali hadir di sini dan saat ini. Kakimu menjejak bumi, dan Luma menemani.'
+  }
   if (lastAction === 'quest') {
     return 'Satu langkah kecil selesai! Tidak perlu terburu-buru, Luma ikut senang melihatmu merawat diri.'
   }
@@ -366,6 +369,14 @@ export function completeBreathingInState(state: QuietLoopState, noteId?: string)
       : state.notes,
     clarityXP: state.clarityXP + 10,
     lastAction: 'breathe',
+  }
+}
+
+export function completeGroundingInState(state: QuietLoopState): QuietLoopState {
+  return {
+    ...state,
+    clarityXP: state.clarityXP + 15,
+    lastAction: 'grounding',
   }
 }
 

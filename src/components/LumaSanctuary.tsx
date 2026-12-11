@@ -1,5 +1,5 @@
 import React from 'react'
-import { CloudFog, CloudRain, Sparkles, Stars, Wind } from 'lucide-react'
+import { Anchor, CloudFog, CloudRain, Sparkles, Stars, Wind } from 'lucide-react'
 import type { LevelInfo, LumaMode, WeatherState } from '../types/quietloop'
 import { WEATHER_META } from '../utils/gameLogic'
 
@@ -11,6 +11,7 @@ interface LumaSanctuaryProps {
   clarityXP: number
   levelInfo: LevelInfo
   onOpenBreathing: () => void
+  onOpenGrounding: () => void
 }
 
 const STARS = [
@@ -58,6 +59,7 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
   clarityXP,
   levelInfo,
   onOpenBreathing,
+  onOpenGrounding,
 }) => {
   const weatherMeta = WEATHER_META[weather]
 
@@ -383,17 +385,28 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
         </svg>
 
         {/* Subtle Weather Subtitle Overlay */}
-        <div className="px-4 py-2 bg-slate-950/55 border-t border-slate-800/70 flex items-center justify-between gap-2 text-xs text-slate-300">
+        <div className="px-4 py-2.5 bg-slate-950/55 border-t border-slate-800/70 flex items-center justify-between gap-2 flex-wrap text-xs text-slate-300">
           <span>{weatherMeta.subtitle}</span>
-          <button
-            type="button"
-            onClick={onOpenBreathing}
-            data-testid="sanctuary-breathing-btn"
-            className="shrink-0 inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 font-medium transition-colors cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            Napas 30d
-          </button>
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenGrounding}
+              data-testid="sanctuary-grounding-btn"
+              className="inline-flex items-center gap-1 text-sky-300 hover:text-sky-200 font-medium transition-colors cursor-pointer"
+            >
+              <Anchor className="w-3.5 h-3.5" />
+              Grounding
+            </button>
+            <button
+              type="button"
+              onClick={onOpenBreathing}
+              data-testid="sanctuary-breathing-btn"
+              className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 font-medium transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              Napas 30d
+            </button>
+          </div>
         </div>
       </div>
 

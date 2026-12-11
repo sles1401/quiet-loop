@@ -14,6 +14,7 @@ import {
 import { BreathingModal } from './components/BreathingModal'
 import { DailyQuestsCard } from './components/DailyQuestsCard'
 import { GentleInsights } from './components/GentleInsights'
+import { GroundingModal } from './components/GroundingModal'
 import { LumaSanctuary } from './components/LumaSanctuary'
 import { NoteCard } from './components/NoteCard'
 import { PinLockScreen, PinSetupModal } from './components/PinLockModal'
@@ -24,6 +25,7 @@ import {
   calculateLevel,
   completeBreathingInState,
   completeDailyQuestInState,
+  completeGroundingInState,
   getLumaDialogue,
   getLumaMode,
   getWeatherState,
@@ -52,6 +54,7 @@ export function App() {
     undefined
   )
   const [isBreathingOpen, setIsBreathingOpen] = useState(false)
+  const [isGroundingOpen, setIsGroundingOpen] = useState(false)
   const [isPinModalOpen, setIsPinModalOpen] = useState(false)
   const [isLocked, setIsLocked] = useState<boolean>(() => {
     const initial = loadQuietLoopState()
@@ -165,6 +168,11 @@ export function App() {
 
   const handleCompleteDailyQuest = (questId: string) => {
     setState((prev) => completeDailyQuestInState(prev, questId))
+    soundscape.playChime('soft')
+  }
+
+  const handleCompleteGrounding = () => {
+    setState((prev) => completeGroundingInState(prev))
     soundscape.playChime('soft')
   }
 
@@ -337,6 +345,7 @@ export function App() {
               clarityXP={state.clarityXP}
               levelInfo={levelInfo}
               onOpenBreathing={() => handleOpenBreathing(undefined)}
+              onOpenGrounding={() => setIsGroundingOpen(true)}
             />
             <DailyQuestsCard
               progress={state.dailyQuests}
@@ -483,6 +492,12 @@ export function App() {
         isOpen={isBreathingOpen}
         onClose={() => setIsBreathingOpen(false)}
         onComplete={handleCompleteBreathing}
+      />
+
+      <GroundingModal
+        isOpen={isGroundingOpen}
+        onClose={() => setIsGroundingOpen(false)}
+        onComplete={handleCompleteGrounding}
       />
 
       <PinSetupModal
