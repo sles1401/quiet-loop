@@ -36,6 +36,7 @@ import type {
   QuietNote,
 } from './types/quietloop'
 import {
+  addCustomAffirmationInState,
   addNoteToState,
   addTimeCapsuleInState,
   calculateLevel,
@@ -280,6 +281,11 @@ export function App() {
     setState((prev) => dismissGiftBundleInState(prev))
   }
 
+  const handleAddAffirmation = (text: string) => {
+    setState((prev) => addCustomAffirmationInState(prev, text))
+    soundscape.playChime('soft')
+  }
+
   const handleReleaseNote = (noteId: string) => {
     setState((prev) => {
       setUndoSnapshot(prev)
@@ -467,7 +473,13 @@ export function App() {
               progress={state.dailyQuests}
               onCompleteQuest={handleCompleteDailyQuest}
             />
-            <FireflyAffirmationCard fireflyCount={state.fireflyCount ?? 0} />
+            <FireflyAffirmationCard
+              fireflyCount={state.fireflyCount ?? 0}
+              fogLoad={state.fogLoad}
+              lastMood={state.lastMood}
+              customAffirmations={state.customAffirmations ?? []}
+              onAddAffirmation={handleAddAffirmation}
+            />
           </div>
 
           {/* Right / Bottom Panel: Quick Dump & Reflection Workspace */}

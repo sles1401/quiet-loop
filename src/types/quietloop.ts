@@ -112,6 +112,7 @@ export interface QuietLoopState {
   miniGameStats?: Partial<Record<MiniGameId, number>>
   miniGameLogs?: MiniGameLog[]
   giftBundle?: GiftBundleQuest[]
+  customAffirmations?: string[]
 }
 
 export interface LevelInfo {

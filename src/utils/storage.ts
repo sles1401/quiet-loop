@@ -40,6 +40,9 @@ export function loadQuietLoopState(): QuietLoopState {
           : {},
       miniGameLogs: Array.isArray(parsed.miniGameLogs) ? parsed.miniGameLogs : [],
       giftBundle: Array.isArray(parsed.giftBundle) ? parsed.giftBundle : [],
+      customAffirmations: Array.isArray(parsed.customAffirmations)
+        ? parsed.customAffirmations.filter((x): x is string => typeof x === 'string')
+        : [],
     }
   } catch {
     return createInitialState()

@@ -339,6 +339,7 @@ export function createInitialState(): QuietLoopState {
     miniGameStats: {},
     miniGameLogs: [],
     giftBundle: [],
+    customAffirmations: [],
   }
 }
 
@@ -762,4 +763,46 @@ export function dismissGiftBundleInState(state: QuietLoopState): QuietLoopState 
     ...state,
     giftBundle: [],
   }
+}
+
+export function addCustomAffirmationInState(
+  state: QuietLoopState,
+  text: string
+): QuietLoopState {
+  const trimmed = text.trim()
+  if (!trimmed) return state
+  const existing = state.customAffirmations ?? []
+  if (existing.includes(trimmed)) return state
+  return {
+    ...state,
+    customAffirmations: [trimmed, ...existing],
+  }
+}
+
+export function getDynamicAffirmations(
+  fogLoad: number,
+  fireflyCount: number,
+  lastMood?: MoodTag
+): string[] {
+  const lines: string[] = []
+  if (fogLoad >= 2) {
+    lines.push(
+      'Kabutnya memang sedang pekat, tapi kamu tidak harus menembusnya sendirian—satu langkah kecil sudah cukup.'
+    )
+  } else if (fogLoad === 0) {
+    lines.push(
+      'Langit Suaka sedang jernih. Nikmati ruang bernapas yang kamu ciptakan sendiri malam ini.'
+    )
+  }
+  if (fireflyCount > 0) {
+    lines.push(
+      `Sudah ada ${fireflyCount} kunang-kunang di toplesmu—tiap satunya adalah bukti kamu pernah memilih berbaik hati pada diri sendiri.`
+    )
+  }
+  if (lastMood === 'heavy' || lastMood === 'looping') {
+    lines.push(
+      'Fakta dan reaksi tubuh boleh berbeda arah untuk sementara. Tidak perlu memaksa diri langsung tenang.'
+    )
+  }
+  return lines
 }

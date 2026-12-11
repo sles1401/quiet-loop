@@ -407,4 +407,29 @@ describe('QuietLoop UI Integration', () => {
     expect(screen.getByTestId('minigame-card-jalur_lentera')).toBeInTheDocument()
     expect(screen.queryByTestId('minigame-card-pemilah_kabut')).not.toBeInTheDocument()
   })
+
+  it('supports interactive firefly jar tap, affirmation deck reshuffle, and custom affirmation cards', () => {
+    render(<App />)
+
+    // Tap ambient firefly inside jar to reveal whisper
+    fireEvent.click(screen.getByTestId('jar-firefly-0'))
+    expect(screen.getByTestId('firefly-whisper')).toBeInTheDocument()
+
+    // Add a custom affirmation card
+    fireEvent.click(screen.getByTestId('toggle-custom-affirmation-btn'))
+    fireEvent.change(screen.getByTestId('custom-affirmation-input'), {
+      target: { value: 'Aku aman meski perasaanku sedang berombak.' },
+    })
+    fireEvent.click(screen.getByTestId('save-custom-affirmation-btn'))
+    expect(screen.getByTestId('affirmation-text')).toHaveTextContent(
+      'Aku aman meski perasaanku sedang berombak.'
+    )
+
+    // Cycle through all cards until automatic reshuffle notice appears
+    for (let i = 0; i < 12; i++) {
+      fireEvent.click(screen.getByTestId('next-affirmation-btn'))
+      if (screen.queryByTestId('affirmation-reshuffle-notice')) break
+    }
+    expect(screen.getByTestId('affirmation-reshuffle-notice')).toBeInTheDocument()
+  })
 })
