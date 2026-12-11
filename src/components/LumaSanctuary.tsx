@@ -329,120 +329,110 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
               ) : null}
             </g>
 
-            {/* Back Hijab Layer (behind shoulders) */}
+            {/* Back Hijab Layer (soft flowing black hijab) */}
             <path
-              d="M153 114 C152 91 164 81 180 81 C196 81 208 91 207 114 C209 131 212 146 204 155 C195 160 187 159 180 158 C173 159 165 160 156 155 C148 146 151 131 153 114 Z"
+              d="M150 116 C149 89 163 79 180 79 C197 79 211 89 210 116 C212 134 214 148 205 157 C196 162 187 161 180 160 C173 161 164 162 155 157 C146 148 148 134 150 116 Z"
               fill="url(#hijabBlack)"
               stroke={hijabStroke}
-              strokeWidth="1.6"
+              strokeWidth="1.5"
               strokeLinejoin="round"
             />
 
-            {/* Neck & Chin Shadow */}
-            <rect x="174" y="129" width="12" height="10" rx="4" fill="#E5B293" />
-
-            {/* Human Face (Comic Proportions) */}
+            {/* Soft Face (warm cozy webtoon proportions) */}
             <path
-              d="M163 108 C163 97 171 93 180 93 C189 93 197 97 197 108 C197 121 190 132 180 133 C170 132 163 121 163 108 Z"
+              d="M161 109 C161 96 170 91 180 91 C190 91 199 96 199 109 C199 123 191 133 180 134 C169 133 161 123 161 109 Z"
               fill="url(#skinTone)"
-              stroke="#0F172A"
-              strokeWidth="1.5"
             />
 
-            {/* Inner Hijab Forehead Framing & Drape */}
+            {/* Inner Hijab Forehead Framing */}
             <path
-              d="M161 112 C161 95 170 88 180 88 C190 88 199 95 199 112 C195 101 188 96 180 96 C172 96 165 101 161 112 Z"
-              fill="#030712"
+              d="M159 112 C160 93 169 86 180 86 C191 86 200 93 201 112 C196 100 189 95 180 95 C171 95 164 100 159 112 Z"
+              fill="#0B0F19"
               stroke={hijabStroke}
-              strokeWidth="1.1"
+              strokeWidth="1"
             />
 
-            {/* Hijab Chest Drape with Realistic Comic Folds */}
+            {/* Hijab Chest Drape with Soft Folds */}
             <path
-              d="M159 124 C164 134 172 138 180 138 C188 138 196 134 201 124 C203 140 194 155 180 157 C166 155 157 140 159 124 Z"
+              d="M158 124 C163 135 171 139 180 139 C189 139 197 135 202 124 C204 140 194 155 180 157 C166 155 156 140 158 124 Z"
               fill="url(#hijabBlack)"
               stroke={hijabStroke}
-              strokeWidth="1.3"
+              strokeWidth="1.2"
             />
             <path
-              d="M165 140 Q180 147 195 140 M169 148 Q180 153 191 148"
+              d="M165 141 Q180 148 195 141 M170 149 Q180 154 190 149"
               fill="none"
               stroke="#334155"
               strokeWidth="1.1"
               strokeLinecap="round"
             />
 
-            {/* === EXPRESSIONS BASED ON STATE & WEATHER === */}
+            {/* === SOFT & CUTE WEBTOON EXPRESSIONS === */}
             {lumaMode === 'lantern' ? (
-              /* Scared / Overwhelmed in Thick Fog */
+              /* Cute Overwhelmed / Vulnerable in Thick Fog (no creepy white eyeballs) */
               <g data-testid="luma-expr-scared">
-                {/* High raised worried/scared brows */}
-                <path d="M167 105 Q172 107 176 103" fill="none" stroke="#1E293B" strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M193 105 Q188 107 184 103" fill="none" stroke="#1E293B" strokeWidth="1.8" strokeLinecap="round" />
-                {/* Wide glistening eyes with small pupils */}
-                <ellipse cx="172" cy="112" rx="3.4" ry="4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
-                <ellipse cx="188" cy="112" rx="3.4" ry="4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
-                <circle cx="172.5" cy="112.5" r="1.7" fill="#0F172A" />
-                <circle cx="187.5" cy="112.5" r="1.7" fill="#0F172A" />
-                <circle cx="171.6" cy="111.2" r="0.7" fill="#FFFFFF" />
-                <circle cx="186.6" cy="111.2" r="0.7" fill="#FFFFFF" />
-                {/* Small nose hint */}
-                <path d="M180 116 L179 119" stroke="#C58B6D" strokeWidth="1.2" strokeLinecap="round" />
-                {/* Trembling / scared wavy mouth */}
-                <path d="M175 124 Q177.5 122 180 124 Q182.5 126 185 124" fill="none" stroke="#7C2D12" strokeWidth="1.6" strokeLinecap="round" />
-                {/* Comic sweat drop */}
-                <path d="M193 106 Q196 110 194 113 Q192 113 193 106 Z" fill="#38BDF8" opacity="0.85" />
-                {/* Comic shiver lines */}
-                <path d="M150 112 L147 116 L150 120 M210 112 L213 116 L210 120" fill="none" stroke="#94A3B8" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+                {/* Soft worried eyebrows */}
+                <path d="M166 104 Q171 106 175 102.5" fill="none" stroke="#334155" strokeWidth="1.7" strokeLinecap="round" />
+                <path d="M194 104 Q189 106 185 102.5" fill="none" stroke="#334155" strokeWidth="1.7" strokeLinecap="round" />
+                {/* Big glossy puppy eyes */}
+                <ellipse cx="171.5" cy="112" rx="3.5" ry="4.1" fill="#1E1B18" />
+                <ellipse cx="188.5" cy="112" rx="3.5" ry="4.1" fill="#1E1B18" />
+                <circle cx="170.3" cy="110.3" r="1.4" fill="#FFFFFF" />
+                <circle cx="187.3" cy="110.3" r="1.4" fill="#FFFFFF" />
+                <circle cx="172.7" cy="113.6" r="0.7" fill="#FFFFFF" />
+                <circle cx="189.7" cy="113.6" r="0.7" fill="#FFFFFF" />
+                {/* Tiny glistening tear shimmer */}
+                <ellipse cx="172.5" cy="115.6" rx="1.2" ry="0.6" fill="#7DD3FC" opacity="0.85" />
+                <ellipse cx="187.5" cy="115.6" rx="1.2" ry="0.6" fill="#7DD3FC" opacity="0.85" />
+                {/* Soft blush */}
+                <ellipse cx="166.5" cy="118.5" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.55" />
+                <ellipse cx="193.5" cy="118.5" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.55" />
+                {/* Small cute worried mouth */}
+                <path d="M177.5 124.5 Q180 122.5 182.5 124.5" fill="none" stroke="#9A5B47" strokeWidth="1.5" strokeLinecap="round" />
+                {/* Tiny comic sweat drop */}
+                <path d="M195 103 Q198 107 196 110 Q194 110 195 103 Z" fill="#7DD3FC" opacity="0.85" />
               </g>
             ) : lumaMode === 'shelter' ? (
-              /* Worried / Vulnerable in Light Rain */
+              /* Gentle Concerned / Vulnerable in Light Rain */
               <g data-testid="luma-expr-worried">
-                {/* Tilted worried eyebrows */}
-                <path d="M167 107 Q172 107 176 104" fill="none" stroke="#1E293B" strokeWidth="1.7" strokeLinecap="round" />
-                <path d="M193 107 Q188 107 184 104" fill="none" stroke="#1E293B" strokeWidth="1.7" strokeLinecap="round" />
-                {/* Soft concerned eyes */}
-                <ellipse cx="172.5" cy="112.5" rx="3" ry="3.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
-                <ellipse cx="187.5" cy="112.5" rx="3" ry="3.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
-                <circle cx="172.5" cy="113" r="1.9" fill="#1E293B" />
-                <circle cx="187.5" cy="113" r="1.9" fill="#1E293B" />
-                <circle cx="171.8" cy="111.8" r="0.75" fill="#FFFFFF" />
-                <circle cx="186.8" cy="111.8" r="0.75" fill="#FFFFFF" />
-                {/* Nose hint */}
-                <path d="M180 116 L179 119" stroke="#C58B6D" strokeWidth="1.2" strokeLinecap="round" />
-                {/* Small downturned / tense mouth */}
-                <path d="M176 124.5 Q180 122.5 184 124.5" fill="none" stroke="#7C2D12" strokeWidth="1.5" strokeLinecap="round" />
-                <circle cx="168" cy="118" r="2.3" fill="#FDA4AF" opacity="0.45" />
-                <circle cx="192" cy="118" r="2.3" fill="#FDA4AF" opacity="0.45" />
+                <path d="M167 105 Q171.5 106 175 103.5" fill="none" stroke="#334155" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M193 105 Q188.5 106 185 103.5" fill="none" stroke="#334155" strokeWidth="1.6" strokeLinecap="round" />
+                {/* Soft glossy dark eyes */}
+                <ellipse cx="171.5" cy="112" rx="3.2" ry="3.8" fill="#1E1B18" />
+                <ellipse cx="188.5" cy="112" rx="3.2" ry="3.8" fill="#1E1B18" />
+                <circle cx="170.5" cy="110.5" r="1.3" fill="#FFFFFF" />
+                <circle cx="187.5" cy="110.5" r="1.3" fill="#FFFFFF" />
+                <circle cx="172.6" cy="113.4" r="0.65" fill="#FFFFFF" />
+                <circle cx="189.6" cy="113.4" r="0.65" fill="#FFFFFF" />
+                <ellipse cx="166.5" cy="118.5" rx="3" ry="1.7" fill="#FDA4AF" opacity="0.5" />
+                <ellipse cx="193.5" cy="118.5" rx="3" ry="1.7" fill="#FDA4AF" opacity="0.5" />
+                <path d="M177.5 124.5 Q180 123 182.5 124.5" fill="none" stroke="#9A5B47" strokeWidth="1.5" strokeLinecap="round" />
               </g>
             ) : lumaMode === 'happy' ? (
               /* Joyful / Relieved Smile */
               <g data-testid="luma-expr-happy">
-                <path d="M168 105 Q172 103 176 105" fill="none" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
-                <path d="M184 105 Q188 103 192 105" fill="none" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
-                {/* Happy curved comic eyes */}
-                <path d="M169 113 Q172.5 109 176 113" fill="none" stroke="#0F172A" strokeWidth="2.1" strokeLinecap="round" />
-                <path d="M184 113 Q187.5 109 191 113" fill="none" stroke="#0F172A" strokeWidth="2.1" strokeLinecap="round" />
-                <path d="M180 116 L179 118.5" stroke="#C58B6D" strokeWidth="1.2" strokeLinecap="round" />
-                <path d="M175 123 Q180 127.5 185 123" fill="none" stroke="#9A3412" strokeWidth="1.7" strokeLinecap="round" />
-                <circle cx="168" cy="118" r="2.6" fill="#FDA4AF" opacity="0.65" />
-                <circle cx="192" cy="118" r="2.6" fill="#FDA4AF" opacity="0.65" />
+                <path d="M167 104 Q171.5 102 175.5 104" fill="none" stroke="#334155" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M184.5 104 Q188.5 102 193 104" fill="none" stroke="#334155" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M168 112.5 Q171.8 108.5 175.5 112.5" fill="none" stroke="#1E1B18" strokeWidth="2.2" strokeLinecap="round" />
+                <path d="M184.5 112.5 Q188.2 108.5 192 112.5" fill="none" stroke="#1E1B18" strokeWidth="2.2" strokeLinecap="round" />
+                <ellipse cx="166" cy="118" rx="3.4" ry="1.9" fill="#FDA4AF" opacity="0.7" />
+                <ellipse cx="194" cy="118" rx="3.4" ry="1.9" fill="#FDA4AF" opacity="0.7" />
+                <path d="M175.5 123 Q180 127.5 184.5 123" fill="none" stroke="#9A3412" strokeWidth="1.7" strokeLinecap="round" />
               </g>
             ) : (
               /* Calm / Tea / Gentle Breeze */
               <g data-testid="luma-expr-calm">
-                <path d="M168 106 Q172.5 104.5 176 106" fill="none" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
-                <path d="M184 106 Q187.5 104.5 192 106" fill="none" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
-                <ellipse cx="172.5" cy="112" rx="2.9" ry="3.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
-                <ellipse cx="187.5" cy="112" rx="2.9" ry="3.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
-                <circle cx="172.5" cy="112.2" r="2" fill="#1E293B" />
-                <circle cx="187.5" cy="112.2" r="2" fill="#1E293B" />
-                <circle cx="171.8" cy="111.2" r="0.8" fill="#FFFFFF" />
-                <circle cx="186.8" cy="111.2" r="0.8" fill="#FFFFFF" />
-                <path d="M180 116 L179 118.5" stroke="#C58B6D" strokeWidth="1.2" strokeLinecap="round" />
-                <path d="M176.5 123.5 Q180 125.5 183.5 123.5" fill="none" stroke="#9A5B47" strokeWidth="1.5" strokeLinecap="round" />
-                <circle cx="168" cy="117.5" r="2.4" fill="#FDA4AF" opacity="0.55" />
-                <circle cx="192" cy="117.5" r="2.4" fill="#FDA4AF" opacity="0.55" />
+                <path d="M167 105 Q171.5 103.5 175.5 105" fill="none" stroke="#334155" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M184.5 105 Q188.5 103.5 193 105" fill="none" stroke="#334155" strokeWidth="1.5" strokeLinecap="round" />
+                <ellipse cx="171.5" cy="112" rx="3.1" ry="3.7" fill="#1E1B18" />
+                <ellipse cx="188.5" cy="112" rx="3.1" ry="3.7" fill="#1E1B18" />
+                <circle cx="170.5" cy="110.5" r="1.25" fill="#FFFFFF" />
+                <circle cx="187.5" cy="110.5" r="1.25" fill="#FFFFFF" />
+                <circle cx="172.5" cy="113.3" r="0.6" fill="#FFFFFF" />
+                <circle cx="189.5" cy="113.3" r="0.6" fill="#FFFFFF" />
+                <ellipse cx="166.5" cy="118" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.6" />
+                <ellipse cx="193.5" cy="118" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.6" />
+                <path d="M176.5 123.5 Q180 126 183.5 123.5" fill="none" stroke="#9A5B47" strokeWidth="1.5" strokeLinecap="round" />
               </g>
             )}
 
