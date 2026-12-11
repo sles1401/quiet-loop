@@ -267,10 +267,12 @@ describe('QuietLoop UI Integration', () => {
     // Wardrobe customization & sky override
     fireEvent.click(screen.getByTestId('wardrobe-btn'))
     expect(screen.getByTestId('wardrobe-modal')).toBeInTheDocument()
-    fireEvent.click(screen.getByTestId('wardrobe-hijab-black_gold'))
+    fireEvent.click(screen.getByTestId('wardrobe-aura-sky'))
+    fireEvent.click(screen.getByTestId('wardrobe-accessory-fireflies'))
     fireEvent.click(screen.getByTestId('wardrobe-sky-light_rain'))
     fireEvent.click(screen.getByTestId('wardrobe-close-btn'))
     expect(screen.getByTestId('luma-status-badge')).toHaveTextContent('Gerimis Ringan')
+    expect(screen.getByTestId('luma-cosmetic-fireflies')).toBeInTheDocument()
 
     // Time Capsule creation
     fireEvent.click(screen.getByTestId('time-capsule-toggle'))

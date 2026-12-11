@@ -10,8 +10,7 @@ import type {
 } from '../types/quietloop'
 
 export const DEFAULT_WARDROBE: LumaWardrobe = {
-  hijabStyle: 'classic_black',
-  cardiganTone: 'slate',
+  auraTone: 'amber',
   accessory: 'auto',
   skyOverride: 'auto',
 }

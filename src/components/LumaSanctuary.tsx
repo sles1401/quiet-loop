@@ -67,12 +67,41 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
   fogLoad,
   clarityXP,
   levelInfo,
-  wardrobe: _wardrobe = DEFAULT_WARDROBE,
+  wardrobe = DEFAULT_WARDROBE,
   onOpenBreathing,
   onOpenGrounding,
   onOpenWardrobe,
 }) => {
   const weatherMeta = WEATHER_META[weather]
+
+  const auraTintClass =
+    wardrobe.auraTone === 'sky'
+      ? 'border-sky-400/50 shadow-[0_0_25px_rgba(56,189,248,0.18)]'
+      : wardrobe.auraTone === 'emerald'
+      ? 'border-emerald-400/50 shadow-[0_0_25px_rgba(52,211,153,0.18)]'
+      : wardrobe.auraTone === 'violet'
+      ? 'border-violet-400/50 shadow-[0_0_25px_rgba(167,139,250,0.18)]'
+      : 'border-amber-400/40 shadow-[0_0_25px_rgba(251,191,36,0.16)]'
+
+  const auraOverlayGradient =
+    wardrobe.auraTone === 'sky'
+      ? 'radial-gradient(circle at 35% 65%, rgba(56,189,248,0.22), transparent 65%)'
+      : wardrobe.auraTone === 'emerald'
+      ? 'radial-gradient(circle at 35% 65%, rgba(52,211,153,0.20), transparent 65%)'
+      : wardrobe.auraTone === 'violet'
+      ? 'radial-gradient(circle at 35% 65%, rgba(167,139,250,0.22), transparent 65%)'
+      : 'radial-gradient(circle at 35% 65%, rgba(251,191,36,0.18), transparent 65%)'
+
+  const showStars =
+    wardrobe.accessory === 'stars' ||
+    wardrobe.accessory === 'both' ||
+    (wardrobe.accessory === 'auto' &&
+      (weather === 'starry_sky' || weather === 'gentle_breeze'))
+
+  const showFireflies =
+    wardrobe.accessory === 'fireflies' ||
+    wardrobe.accessory === 'both' ||
+    (wardrobe.accessory === 'auto' && levelInfo.level >= 3)
 
   const skyGradient =
     weather === 'thick_fog'
@@ -119,13 +148,20 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
       {/* Cinematic Illustrated Sanctuary */}
       <div
         data-testid={exprTestId}
-        className={`relative overflow-hidden rounded-2xl border border-slate-700/70 bg-gradient-to-b ${skyGradient} transition-all duration-700 shadow-xl`}
+        className={`relative overflow-hidden rounded-2xl border bg-gradient-to-b ${skyGradient} ${auraTintClass} transition-all duration-700`}
       >
         <div className="relative aspect-[3/2] w-full overflow-hidden">
           <img
             src={SCENE_IMAGES[weather]}
             alt={`Ilustrasi Luma dalam cuaca ${weatherMeta.label}`}
             className="w-full h-full object-cover transition-opacity duration-700 select-none"
+          />
+
+          {/* Dynamic Aura Light Overlay */}
+          <div
+            data-testid="sanctuary-aura-overlay"
+            className="pointer-events-none absolute inset-0 transition-all duration-500"
+            style={{ background: auraOverlayGradient }}
           />
 
           {/* Subtle Atmospheric Animated Overlay */}
@@ -135,8 +171,8 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
             aria-hidden="true"
           >
             {/* Subtle twinkling stars */}
-            {(weather === 'starry_sky' || weather === 'gentle_breeze') && (
-              <g>
+            {showStars && (
+              <g data-testid="sanctuary-stars-overlay">
                 {STARS.map((star, idx) => (
                   <circle
                     key={idx}
@@ -176,14 +212,14 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
               </g>
             )}
 
-            {/* Cosmetic Lv.3+: Sanctuary Fireflies */}
-            {levelInfo.level >= 3 && (
+            {/* Sanctuary Fireflies */}
+            {showFireflies && (
               <g data-testid="luma-cosmetic-fireflies">
-                <circle cx="84" cy="152" r="2.2" fill="#FDE68A" className="animate-twinkle" />
+                <circle cx="84" cy="152" r="2.6" fill="#FDE68A" className="animate-twinkle" />
                 <circle
                   cx="286"
                   cy="142"
-                  r="2.4"
+                  r="2.8"
                   fill="#FBBF24"
                   className="animate-twinkle"
                   style={{ animationDelay: '0.9s' }}
@@ -191,10 +227,18 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
                 <circle
                   cx="248"
                   cy="178"
-                  r="1.9"
+                  r="2.2"
                   fill="#FEF08A"
                   className="animate-twinkle"
                   style={{ animationDelay: '1.6s' }}
+                />
+                <circle
+                  cx="128"
+                  cy="115"
+                  r="2"
+                  fill="#FDE68A"
+                  className="animate-twinkle"
+                  style={{ animationDelay: '0.4s' }}
                 />
               </g>
             )}
@@ -215,7 +259,7 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
               className="inline-flex items-center gap-1 text-slate-300 hover:text-slate-100 font-medium transition-colors cursor-pointer"
             >
               <Palette className="w-3.5 h-3.5" />
-              Lemari
+              Suasana
             </button>
             <button
               type="button"

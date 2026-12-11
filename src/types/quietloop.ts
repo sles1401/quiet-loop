@@ -27,14 +27,12 @@ export interface DailyQuestProgress {
   completedIds: string[]
 }
 
-export type HijabStyle = 'classic_black' | 'black_gold' | 'black_silver'
-export type CardiganTone = 'slate' | 'sage' | 'plum' | 'cream'
-export type AccessoryChoice = 'auto' | 'none' | 'scarf' | 'pin' | 'both'
+export type AuraTone = 'amber' | 'sky' | 'emerald' | 'violet'
+export type AccessoryChoice = 'auto' | 'none' | 'fireflies' | 'stars' | 'both'
 export type SkyOverride = 'auto' | WeatherState
 
 export interface LumaWardrobe {
-  hijabStyle: HijabStyle
-  cardiganTone: CardiganTone
+  auraTone: AuraTone
   accessory: AccessoryChoice
   skyOverride: SkyOverride
 }
