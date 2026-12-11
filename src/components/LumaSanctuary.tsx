@@ -114,9 +114,14 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
               <stop offset="0%" stopColor="#1E293B" />
               <stop offset="100%" stopColor="#0F172A" />
             </linearGradient>
-            <linearGradient id="lumaCloak" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#E2E8F0" />
-              <stop offset="100%" stopColor="#94A3B8" />
+            <linearGradient id="hijabBlack" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#1E293B" />
+              <stop offset="50%" stopColor="#0B101B" />
+              <stop offset="100%" stopColor="#05080F" />
+            </linearGradient>
+            <linearGradient id="outfitCozy" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#475569" />
+              <stop offset="100%" stopColor="#334155" />
             </linearGradient>
           </defs>
 
@@ -212,52 +217,95 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
               </g>
             )}
 
-            {/* Luma Spirit Body */}
+            {/* Luma Hijabi Character Body & Outfit */}
             <path
-              d="M154 156 C152 122 162 102 180 102 C198 102 208 122 206 156 C198 162 189 158 180 162 C171 158 162 162 154 156 Z"
-              fill="url(#lumaCloak)"
+              d="M153 170 C154 146 164 138 180 138 C196 138 206 146 207 170 Z"
+              fill="url(#outfitCozy)"
+              stroke="#64748B"
+              strokeWidth="1"
             />
-            {/* Inner Hood Shadow */}
-            <ellipse cx="180" cy="126" rx="16" ry="15" fill="#1E293B" />
 
-            {/* Luma Eyes */}
+            {/* Back & Outer Black Hijab Drape */}
+            <path
+              d="M156 122 C156 102 167 93 180 93 C193 93 204 102 204 122 C205 135 208 148 203 156 C195 162 187 161 180 160 C173 161 165 162 157 156 C152 148 155 135 156 122 Z"
+              fill="url(#hijabBlack)"
+              stroke="#475569"
+              strokeWidth="1.2"
+            />
+
+            {/* Warm Face */}
+            <ellipse cx="180" cy="122" rx="14.5" ry="14" fill="#FDE4CF" />
+
+            {/* Hijab Top Framing Fold (Inner Shadow & Soft Curve) */}
+            <path
+              d="M163 118 C165 104 173 99 180 99 C187 99 195 104 197 118 C192 110 185 107 180 107 C175 107 168 110 163 118 Z"
+              fill="#090D16"
+            />
+            {/* Hijab Chin/Neck Drape */}
+            <path
+              d="M164 130 C168 138 174 142 180 142 C186 142 192 138 196 130 C195 144 189 152 180 153 C171 152 165 144 164 130 Z"
+              fill="#0F172A"
+              stroke="#334155"
+              strokeWidth="0.9"
+            />
+            {/* Subtle Hijab Drape Fold Line */}
+            <path
+              d="M168 141 Q180 147 192 141"
+              fill="none"
+              stroke="#334155"
+              strokeWidth="1.1"
+              strokeLinecap="round"
+            />
+
+            {/* Luma Eyes & Expression */}
             {lumaMode === 'happy' ? (
-              <g stroke="#FBBF24" strokeWidth="2.2" strokeLinecap="round" fill="none">
-                <path d="M170 126 Q173 122 176 126" />
-                <path d="M184 126 Q187 122 190 126" />
+              <g stroke="#1E293B" strokeWidth="2.1" strokeLinecap="round" fill="none">
+                <path d="M170 121 Q173 117.5 176 121" />
+                <path d="M184 121 Q187 117.5 190 121" />
               </g>
             ) : (
-              <g fill="#FBBF24">
-                <circle cx="173" cy="125" r="2.4" />
-                <circle cx="187" cy="125" r="2.4" />
+              <g>
+                <circle cx="173" cy="121" r="2.4" fill="#1E293B" />
+                <circle cx="187" cy="121" r="2.4" fill="#1E293B" />
+                <circle cx="173.8" cy="120.2" r="0.8" fill="#FFFFFF" />
+                <circle cx="187.8" cy="120.2" r="0.8" fill="#FFFFFF" />
               </g>
             )}
 
-            {/* Rosy warm cheeks */}
-            <circle cx="168" cy="130" r="2.2" fill="#F59E0B" opacity="0.35" />
-            <circle cx="192" cy="130" r="2.2" fill="#F59E0B" opacity="0.35" />
+            {/* Gentle Smile */}
+            <path
+              d={lumaMode === 'happy' ? 'M176 127 Q180 131 184 127' : 'M177 127.5 Q180 129.5 183 127.5'}
+              fill="none"
+              stroke="#9A5B47"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
 
-            {/* Cosmetic Lv.2+: Cozy Warm Scarf */}
+            {/* Rosy warm cheeks */}
+            <circle cx="169" cy="125.5" r="2.4" fill="#FDA4AF" opacity="0.55" />
+            <circle cx="191" cy="125.5" r="2.4" fill="#FDA4AF" opacity="0.55" />
+
+            {/* Cosmetic Lv.2+: Cozy Warm Scarf / Shawl */}
             {levelInfo.level >= 2 && (
               <g data-testid="luma-cosmetic-scarf">
                 <path
-                  d="M161 138 Q180 146 199 138 Q198 144 180 149 Q162 144 161 138 Z"
+                  d="M161 142 Q180 151 199 142 Q198 148 180 154 Q162 148 161 142 Z"
                   fill="#F59E0B"
-                  opacity="0.9"
+                  opacity="0.92"
                 />
                 <path
-                  d="M188 143 L194 156 L186 157 L183 145 Z"
+                  d="M188 147 L195 161 L187 162 L183 149 Z"
                   fill="#D97706"
                 />
               </g>
             )}
 
-            {/* Cosmetic Lv.4+: Starlight Crown Shimmer */}
+            {/* Cosmetic Lv.4+: Starlight Hijab Pin / Clip */}
             {levelInfo.level >= 4 && (
               <g data-testid="luma-cosmetic-crown">
-                <circle cx="180" cy="95" r="2.2" fill="#FDE68A" className="animate-twinkle" />
-                <circle cx="171" cy="98" r="1.4" fill="#38BDF8" className="animate-twinkle" />
-                <circle cx="189" cy="98" r="1.4" fill="#38BDF8" className="animate-twinkle" />
+                <circle cx="195" cy="109" r="2.5" fill="#FDE68A" className="animate-twinkle" />
+                <circle cx="191" cy="104" r="1.4" fill="#38BDF8" className="animate-twinkle" />
+                <circle cx="199" cy="114" r="1.3" fill="#FBBF24" className="animate-twinkle" />
               </g>
             )}
 
