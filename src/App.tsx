@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { BreathingModal } from './components/BreathingModal'
+import { CounterSwitchModal } from './components/CounterSwitchModal'
 import { DailyQuestsCard } from './components/DailyQuestsCard'
 import { FireflyAffirmationCard } from './components/FireflyAffirmationCard'
 import { GentleInsights } from './components/GentleInsights'
@@ -25,12 +26,20 @@ import { QuickDumpForm } from './components/QuickDumpForm'
 import { SleepWindDownModal } from './components/SleepWindDownModal'
 import { TimeCapsuleCard } from './components/TimeCapsuleCard'
 import { WardrobeModal } from './components/WardrobeModal'
-import type { FilterTab, LumaWardrobe, MoodTag, QuietLoopState } from './types/quietloop'
+import type {
+  CounterChoiceId,
+  FilterTab,
+  LumaWardrobe,
+  MoodTag,
+  QuietLoopState,
+  QuietNote,
+} from './types/quietloop'
 import {
   addNoteToState,
   addTimeCapsuleInState,
   calculateLevel,
   completeBreathingInState,
+  completeCounterSwitchInState,
   completeDailyQuestInState,
   completeGroundingInState,
   completeSleepWindDownInState,
@@ -69,6 +78,10 @@ export function App() {
   )
   const [isBreathingOpen, setIsBreathingOpen] = useState(false)
   const [isGroundingOpen, setIsGroundingOpen] = useState(false)
+  const [isCounterGameOpen, setIsCounterGameOpen] = useState(false)
+  const [counterTargetNote, setCounterTargetNote] = useState<QuietNote | undefined>(
+    undefined
+  )
   const [isWardrobeOpen, setIsWardrobeOpen] = useState(false)
   const [isSleepOpen, setIsSleepOpen] = useState(false)
   const [isPinModalOpen, setIsPinModalOpen] = useState(false)
@@ -236,6 +249,20 @@ export function App() {
 
   const handleCompleteSleep = (closingThought?: string) => {
     setState((prev) => completeSleepWindDownInState(prev, closingThought))
+  }
+
+  const handleOpenCounterGame = (note?: QuietNote) => {
+    setCounterTargetNote(note)
+    setIsCounterGameOpen(true)
+  }
+
+  const handleCompleteCounterGame = (payload: {
+    scenarioTitle: string
+    choiceId: CounterChoiceId
+    linkedNoteId?: string
+  }) => {
+    setState((prev) => completeCounterSwitchInState(prev, payload))
+    soundscape.playChime('soft')
   }
 
   const handleReleaseNote = (noteId: string) => {
@@ -421,6 +448,7 @@ export function App() {
               onOpenBreathing={() => handleOpenBreathing(undefined)}
               onOpenGrounding={() => setIsGroundingOpen(true)}
               onOpenWardrobe={() => setIsWardrobeOpen(true)}
+              onOpenCounterGame={() => handleOpenCounterGame(undefined)}
             />
             <DailyQuestsCard
               progress={state.dailyQuests}
@@ -524,6 +552,7 @@ export function App() {
                       note={note}
                       onReflect={handleReflectNote}
                       onBreathe={(id) => handleOpenBreathing(id)}
+                      onCounterSwitch={(n) => handleOpenCounterGame(n)}
                       onPark={handleParkNote}
                       onRelease={handleReleaseNote}
                     />
@@ -599,6 +628,14 @@ export function App() {
         isOpen={isSleepOpen}
         onClose={() => setIsSleepOpen(false)}
         onComplete={handleCompleteSleep}
+      />
+
+      <CounterSwitchModal
+        isOpen={isCounterGameOpen}
+        targetNote={counterTargetNote}
+        completedCount={(state.counterSwitchLogs ?? []).length}
+        onClose={() => setIsCounterGameOpen(false)}
+        onComplete={handleCompleteCounterGame}
       />
 
       <PinSetupModal

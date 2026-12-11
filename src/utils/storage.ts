@@ -31,6 +31,9 @@ export function loadQuietLoopState(): QuietLoopState {
           ? { ...DEFAULT_WARDROBE, ...parsed.wardrobe }
           : { ...DEFAULT_WARDROBE },
       timeCapsules: Array.isArray(parsed.timeCapsules) ? parsed.timeCapsules : [],
+      counterSwitchLogs: Array.isArray(parsed.counterSwitchLogs)
+        ? parsed.counterSwitchLogs
+        : [],
     }
   } catch {
     return createInitialState()

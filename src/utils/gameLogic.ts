@@ -1,4 +1,6 @@
 import type {
+  CounterChoiceId,
+  CounterSwitchLog,
   LevelInfo,
   LumaMode,
   LumaWardrobe,
@@ -192,11 +194,71 @@ export const AFFIRMATION_CARDS: string[] = [
   'Kamu berhak mendapat kelembutan yang sama seperti yang sering kamu berikan ke orang lain.',
 ]
 
+export interface CounterScenario {
+  id: string
+  title: string
+  knownFact: string
+  oppositeReaction: string
+}
+
+export const COUNTER_SCENARIOS: CounterScenario[] = [
+  {
+    id: 'check_urge',
+    title: 'Dorongan Mengecek Berulang',
+    knownFact: 'Pesan sudah terkirim dengan baik dan tidak ada tanda masalah atau kabar buruk.',
+    oppositeReaction: 'Dada tetap terasa tegang dan tangan ingin terus mengecek ponsel berkali-kali.',
+  },
+  {
+    id: 'rest_guilt',
+    title: 'Rasa Bersalah Saat Istirahat',
+    knownFact: 'Tugas utama hari ini sudah dikerjakan sesuai kapasitas dan waktunya memang untuk beristirahat.',
+    oppositeReaction: 'Muncul rasa bersalah atau gelisah seolah kamu masih kurang berusaha.',
+  },
+  {
+    id: 'silence_doubt',
+    title: 'Asumsi Saat Orang Lain Diam',
+    knownFact: 'Orang tersebut hanya sedang sibuk dengan urusannya dan tidak ada bukti ia marah padamu.',
+    oppositeReaction: 'Pikiran otomatis menyimpulkan kamu berbuat salah dan membuat perut terasa tidak nyaman.',
+  },
+]
+
+export const COUNTER_CHOICES: {
+  id: CounterChoiceId
+  label: string
+  actionHint: string
+  explanation: string
+}[] = [
+  {
+    id: 'pause_urge',
+    label: 'Tunda Dorongan',
+    actionHint: 'Beri jeda 10 detik sebelum bertindak atau mengecek apa pun.',
+    explanation:
+      'Menunda sesaat memutus otomatisme antara rasa cemas dan tindakan. Kamu membuktikan bahwa dorongan itu tidak harus langsung dituruti detik ini.',
+  },
+  {
+    id: 'name_allow',
+    label: 'Akui Tanpa Menuruti',
+    actionHint: 'Ucapkan dalam hati: "Rasanya memang tegang, tapi itu bukan perintah."',
+    explanation:
+      'Mengakui reaksi berkebalikan tanpa melawannya justru menurunkan ketegangan batin—emosi dan fakta boleh hadir bersamaan.',
+  },
+  {
+    id: 'physical_shift',
+    label: 'Langkah Fisik Kecil',
+    actionHint: 'Turunkan bahu, lemaskan rahang, dan hembuskan napas pelan sekali.',
+    explanation:
+      'Perubahan fisik sekecil apa pun memberi sinyal aman ke sistem saraf bahwa tubuh tidak sedang dalam bahaya nyata.',
+  },
+]
+
 export function getLumaDialogue(
   weather: WeatherState,
   lastMood?: MoodTag,
   lastAction?: QuietLoopState['lastAction']
 ): string {
+  if (lastAction === 'counter_switch') {
+    return 'Jeda kecil tadi sudah cukup berarti. Kamu tidak harus langsung tenang—cukup tidak terbawa arus dorongan sesaat.'
+  }
   if (lastAction === 'sleep') {
     return 'Selamat beristirahat. Biar malam ini berjalan pelan, Luma menjaga lenteranya tetap hangat untukmu.'
   }
@@ -267,6 +329,7 @@ export function createInitialState(): QuietLoopState {
     fireflyCount: 0,
     wardrobe: { ...DEFAULT_WARDROBE },
     timeCapsules: [],
+    counterSwitchLogs: [],
   }
 }
 
@@ -546,5 +609,45 @@ export function completeSleepWindDownInState(
   return {
     ...nextState,
     lastAction: 'sleep',
+  }
+}
+
+export function completeCounterSwitchInState(
+  state: QuietLoopState,
+  payload: {
+    scenarioTitle: string
+    choiceId: CounterChoiceId
+    linkedNoteId?: string
+  }
+): QuietLoopState {
+  const linkedNote = payload.linkedNoteId
+    ? state.notes.find((n) => n.id === payload.linkedNoteId)
+    : undefined
+
+  const shouldReduceFog = Boolean(
+    linkedNote && linkedNote.status === 'foggy' && !isNoteParked(linkedNote)
+  )
+
+  const logEntry: CounterSwitchLog = {
+    id: `cs_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    scenarioTitle: payload.scenarioTitle.trim() || 'Jeda 1 Detik',
+    choiceId: payload.choiceId,
+    completedAt: new Date().toISOString(),
+    linkedNoteId: payload.linkedNoteId,
+  }
+
+  return {
+    ...state,
+    notes: shouldReduceFog
+      ? state.notes.map((n) =>
+          n.id === payload.linkedNoteId
+            ? { ...n, status: 'clear', updatedAt: new Date().toISOString() }
+            : n
+        )
+      : state.notes,
+    fogLoad: shouldReduceFog ? Math.max(0, state.fogLoad - 1) : state.fogLoad,
+    clarityXP: state.clarityXP + 10,
+    counterSwitchLogs: [logEntry, ...(state.counterSwitchLogs ?? [])].slice(0, 30),
+    lastAction: 'counter_switch',
   }
 }

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Anchor, CloudFog, CloudRain, Palette, Sparkles, Stars, Wind } from 'lucide-react'
+import { Anchor, CloudFog, CloudRain, Palette, PauseCircle, Sparkles, Stars, Wind } from 'lucide-react'
 import type { LevelInfo, LumaMode, LumaWardrobe, WeatherState } from '../types/quietloop'
 import { DEFAULT_WARDROBE, WEATHER_META } from '../utils/gameLogic'
 
@@ -14,6 +14,7 @@ interface LumaSanctuaryProps {
   onOpenBreathing: () => void
   onOpenGrounding: () => void
   onOpenWardrobe: () => void
+  onOpenCounterGame: () => void
 }
 
 const STARS = [
@@ -71,6 +72,7 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
   onOpenBreathing,
   onOpenGrounding,
   onOpenWardrobe,
+  onOpenCounterGame,
 }) => {
   const weatherMeta = WEATHER_META[weather]
 
@@ -260,6 +262,15 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
             >
               <Palette className="w-3.5 h-3.5" />
               Suasana
+            </button>
+            <button
+              type="button"
+              onClick={onOpenCounterGame}
+              data-testid="counter-game-open-btn"
+              className="inline-flex items-center gap-1 text-emerald-300 hover:text-emerald-200 font-medium transition-colors cursor-pointer"
+            >
+              <PauseCircle className="w-3.5 h-3.5" />
+              Jeda 1 Detik
             </button>
             <button
               type="button"

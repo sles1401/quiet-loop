@@ -7,6 +7,7 @@ import {
   addTimeCapsuleInState,
   calculateLevel,
   completeBreathingInState,
+  completeCounterSwitchInState,
   createInitialState,
   getWeatherState,
   openTimeCapsuleInState,
@@ -299,5 +300,47 @@ describe('QuietLoop UI Integration', () => {
     state = openTimeCapsuleInState(state, id)
     expect(state.clarityXP).toBe(15)
     expect(state.timeCapsules![0].openedAt).toBeDefined()
+  })
+
+  it('plays Jeda 1 Detik (Counter-Reaction Switch) from Sanctuary and from a foggy note', () => {
+    render(<App />)
+
+    // Open from Sanctuary
+    fireEvent.click(screen.getByTestId('counter-game-open-btn'))
+    expect(screen.getByTestId('counter-switch-modal')).toBeInTheDocument()
+    expect(screen.getByTestId('fact-reaction-scenario')).toBeInTheDocument()
+
+    // Select a micro-switch choice and complete
+    fireEvent.click(screen.getByTestId('counter-choice-pause_urge'))
+    expect(screen.getByTestId('counter-choice-explanation')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('counter-game-complete-btn'))
+
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('10')
+
+    // Add a heavy note and play Jeda 1 Detik linked to that note
+    fireEvent.change(screen.getByTestId('note-input'), {
+      target: { value: 'Tahu tidak ada bahaya tapi dada tetap deg-degan' },
+    })
+    fireEvent.click(screen.getByTestId('submit-note-btn'))
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('1')
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('15')
+
+    fireEvent.click(screen.getByTestId('note-counter-game-btn'))
+    fireEvent.click(screen.getByTestId('counter-choice-physical_shift'))
+    fireEvent.click(screen.getByTestId('counter-game-complete-btn'))
+
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('0')
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('25')
+  })
+
+  it('completeCounterSwitchInState clamps fogLoad at 0 and logs session', () => {
+    let state = createInitialState()
+    state = completeCounterSwitchInState(state, {
+      scenarioTitle: 'Dorongan Mengecek Berulang',
+      choiceId: 'name_allow',
+    })
+    expect(state.fogLoad).toBe(0)
+    expect(state.clarityXP).toBe(10)
+    expect(state.counterSwitchLogs).toHaveLength(1)
   })
 })

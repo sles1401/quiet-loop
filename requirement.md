@@ -40,6 +40,7 @@
 
 ### C. Fitur Pendamping Ketenangan & *Cozy RPG*
 - **Panduan Grounding 5-4-3-2-1** (`src/components/GroundingModal.tsx`): Mode interaktif langkah demi langkah (**5 lihat → 4 sentuh → 3 dengar → 2 cium → 1 sensasi tubuh**) dengan gelembung tap tanpa wajib mengetik (`clarityXP +15`).
+- **Mini-Game "Jeda 1 Detik" (*Counter-Reaction Switch*)** (`src/components/CounterSwitchModal.tsx`): Latihan jeda mikro saat fakta logis sudah diketahui tetapi reaksi emosi/tubuh tetap berkebalikan. Menyajikan kartu skenario (*Fakta yang Diketahui* vs *Reaksi Berkebalikan*), 3 pilihan aksi ringan (*Tunda Dorongan*, *Akui Tanpa Menuruti*, *Langkah Fisik Kecil*), jeda opsional 5 detik, dan hadiah `+10 Clarity XP` (serta `-1 fogLoad` jika ditautkan ke catatan berkabut).
 - **Misi Harian Lembut** (`src/components/DailyQuestsCard.tsx`): 3 misi ringan harian (*Minum Segelas Air* `+5 XP`, *Tarik Napas 30 Detik* `+10 XP`, *Tuang 1 Isi Kepala* `+5 XP`) yang reset otomatis setiap hari tanpa hukuman *streak*.
 - **Toples Kunang-Kunang & Kartu Afirmasi** (`src/components/FireflyAffirmationCard.tsx`): Menghitung setiap catatan yang dilepaskan menjadi cahaya kunang-kunang, serta tombol **Kartu Lain** untuk mengacak kalimat afirmasi (*Pelukan Kata dari Luma*).
 - **Surat untuk Diri Sendiri (*Time Capsule*)** (`src/components/TimeCapsuleCard.tsx`): Menulis pesan hangat yang disegel selama **3, 7, atau 30 hari** (`clarityXP +10` saat disegel, `clarityXP +5` saat amplop cahaya terbuka dan dibaca).

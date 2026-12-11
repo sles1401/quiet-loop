@@ -45,6 +45,16 @@ export interface TimeCapsule {
   openedAt?: string
 }
 
+export type CounterChoiceId = 'pause_urge' | 'name_allow' | 'physical_shift'
+
+export interface CounterSwitchLog {
+  id: string
+  scenarioTitle: string
+  choiceId: CounterChoiceId
+  completedAt: string
+  linkedNoteId?: string
+}
+
 export interface QuietLoopState {
   notes: QuietNote[]
   fogLoad: number
@@ -61,6 +71,7 @@ export interface QuietLoopState {
     | 'park'
     | 'sleep'
     | 'capsule'
+    | 'counter_switch'
     | 'init'
   pinCode: string | null
   pinEnabled: boolean
@@ -68,6 +79,7 @@ export interface QuietLoopState {
   fireflyCount?: number
   wardrobe?: LumaWardrobe
   timeCapsules?: TimeCapsule[]
+  counterSwitchLogs?: CounterSwitchLog[]
 }
 
 export interface LevelInfo {
