@@ -6,6 +6,7 @@ import type {
   MiniGameId,
   QuietNote,
 } from '../../types/quietloop'
+import { GiftBundleTracker } from '../GiftBundleTracker'
 import { AlihBahasaBatinGame } from './AlihBahasaBatinGame'
 import { BotolTitipEsokGame } from './BotolTitipEsokGame'
 import { MINIGAMES_CATALOG, MINIGAME_CATEGORIES } from './gamesCatalog'
@@ -24,6 +25,9 @@ interface MiniGamesModalProps {
   stats: Partial<Record<MiniGameId, number>>
   seedNote?: QuietNote
   initialGameId?: MiniGameId | null
+  giftBundle?: GiftBundleQuest[]
+  onCompleteBundleQuest?: (questId: string) => void
+  onDismissBundle?: () => void
   onClose: () => void
   onCompleteGame: (payload: {
     gameId: MiniGameId
@@ -41,6 +45,9 @@ export const MiniGamesModal: React.FC<MiniGamesModalProps> = ({
   stats,
   seedNote,
   initialGameId = null,
+  giftBundle = [],
+  onCompleteBundleQuest,
+  onDismissBundle,
   onClose,
   onCompleteGame,
 }) => {
@@ -211,6 +218,17 @@ export const MiniGamesModal: React.FC<MiniGamesModalProps> = ({
                 </p>
               </div>
             </div>
+
+            {/* Gift Bundle Tracker (lives inside Ruang Bermain) */}
+            {giftBundle.length > 0 && onCompleteBundleQuest && onDismissBundle && (
+              <div className="my-3">
+                <GiftBundleTracker
+                  bundle={giftBundle}
+                  onCompleteQuest={onCompleteBundleQuest}
+                  onDismiss={onDismissBundle}
+                />
+              </div>
+            )}
 
             {/* Category Filter Chips */}
             <div className="flex flex-wrap gap-1.5 my-4">

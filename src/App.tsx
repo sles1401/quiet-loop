@@ -19,7 +19,6 @@ import { DeLoopModal } from './components/DeLoopModal'
 import { MiniGamesModal } from './components/games/MiniGamesModal'
 import { FireflyAffirmationCard } from './components/FireflyAffirmationCard'
 import { GentleInsights } from './components/GentleInsights'
-import { GiftBundleTracker } from './components/GiftBundleTracker'
 import { LumaSanctuary } from './components/LumaSanctuary'
 import { NoteCard } from './components/NoteCard'
 import { ParkedThoughtsCard } from './components/ParkedThoughtsCard'
@@ -514,12 +513,6 @@ export function App() {
               onUnpark={handleUnparkNote}
             />
 
-            <GiftBundleTracker
-              bundle={state.giftBundle ?? []}
-              onCompleteQuest={handleCompleteGiftBundleQuest}
-              onDismiss={handleDismissGiftBundle}
-            />
-
             <TimeCapsuleCard
               capsules={state.timeCapsules ?? []}
               onCreate={handleCreateCapsule}
@@ -694,6 +687,9 @@ export function App() {
         stats={state.miniGameStats ?? {}}
         seedNote={miniGameSeedNote}
         initialGameId={miniGameInitialId}
+        giftBundle={state.giftBundle ?? []}
+        onCompleteBundleQuest={handleCompleteGiftBundleQuest}
+        onDismissBundle={handleDismissGiftBundle}
         onClose={() => setIsMiniGamesOpen(false)}
         onCompleteGame={handleCompleteMiniGame}
       />

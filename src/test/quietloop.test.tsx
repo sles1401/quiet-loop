@@ -368,12 +368,12 @@ describe('QuietLoop UI Integration', () => {
     // Base 15 XP + 5 XP bundle quest = 20 XP
     expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('20')
 
-    // GiftBundleTracker persists remaining quests outside the modal
-    fireEvent.click(screen.getByTestId('minigames-close-btn'))
+    // GiftBundleTracker lives inside Ruang Bermain hub
     expect(screen.getByTestId('gift-bundle-tracker')).toBeInTheDocument()
     fireEvent.click(screen.getByTestId('bundle-tracker-quest-song'))
     expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('25')
     expect(screen.getByTestId('firefly-count-value')).toHaveTextContent('1')
+    fireEvent.click(screen.getByTestId('minigames-close-btn'))
 
     // GentleInsights shows top mini-game chip
     fireEvent.click(screen.getByTestId('gentle-insights-toggle'))
