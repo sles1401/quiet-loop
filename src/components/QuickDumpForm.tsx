@@ -42,8 +42,13 @@ export const QuickDumpForm: React.FC<QuickDumpFormProps> = ({ onSubmit }) => {
         lang: string
         continuous: boolean
         interimResults: boolean
-        onresult: (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void
-        onerror: () => void
+        onresult: (event: {
+          resultIndex: number
+          results: ArrayLike<
+            ArrayLike<{ transcript: string }> & { isFinal?: boolean }
+          >
+        }) => void
+        onerror: (event: { error?: string }) => void
         onend: () => void
         start: () => void
         stop: () => void
@@ -52,8 +57,13 @@ export const QuickDumpForm: React.FC<QuickDumpFormProps> = ({ onSubmit }) => {
         lang: string
         continuous: boolean
         interimResults: boolean
-        onresult: (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void
-        onerror: () => void
+        onresult: (event: {
+          resultIndex: number
+          results: ArrayLike<
+            ArrayLike<{ transcript: string }> & { isFinal?: boolean }
+          >
+        }) => void
+        onerror: (event: { error?: string }) => void
         onend: () => void
         start: () => void
         stop: () => void
@@ -69,29 +79,52 @@ export const QuickDumpForm: React.FC<QuickDumpFormProps> = ({ onSubmit }) => {
     setVoiceNotice(null)
     const recognition = new SpeechRec()
     recognition.lang = 'id-ID'
-    recognition.continuous = false
+    recognition.continuous = true
     recognition.interimResults = false
 
     recognition.onresult = (event) => {
-      const lastIdx = event.results.length - 1
-      const transcript = event.results[lastIdx]?.[0]?.transcript?.trim()
-      if (transcript) {
-        setContent((prev) => (prev ? `${prev.trim()} ${transcript}` : transcript))
+      let finalChunk = ''
+      for (let i = event.resultIndex ?? 0; i < event.results.length; i++) {
+        const res = event.results[i]
+        if (res.isFinal === undefined || res.isFinal) {
+          const t = res[0]?.transcript?.trim()
+          if (t) finalChunk += (finalChunk ? ' ' : '') + t
+        }
+      }
+      if (finalChunk) {
+        setContent((prev) => (prev ? `${prev.trim()} ${finalChunk}` : finalChunk))
       }
     }
 
-    recognition.onerror = () => {
+    recognition.onerror = (event) => {
       setIsListening(false)
-      setVoiceNotice('Mikrofon tidak dapat diakses atau suara tidak terdengar.')
+      const err = event?.error
+      if (err === 'aborted') return
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
+        setVoiceNotice('Izin mikrofon ditolak/diblokir oleh browser atau jendela ini. Izinkan akses mikrofon di pengaturan situs.')
+      } else if (err === 'audio-capture') {
+        setVoiceNotice('Mikrofon tidak terdeteksi atau sedang dipakai aplikasi lain.')
+      } else if (err === 'network') {
+        setVoiceNotice('Layanan dikte suara browser gagal terhubung (tidak didukung di webview ini atau jaringan terputus).')
+      } else if (err === 'no-speech') {
+        setVoiceNotice('Belum ada suara yang terdengar. Coba tekan lagi lalu mulai bicara.')
+      } else {
+        setVoiceNotice('Mikrofon tidak dapat diakses pada browser ini. Kamu tetap bisa mengetik langsung.')
+      }
     }
 
     recognition.onend = () => {
       setIsListening(false)
     }
 
-    recognitionRef.current = recognition
-    setIsListening(true)
-    recognition.start()
+    try {
+      recognitionRef.current = recognition
+      setIsListening(true)
+      recognition.start()
+    } catch {
+      setIsListening(false)
+      setVoiceNotice('Gagal memulai mikrofon di browser ini.')
+    }
   }
 
   const handleSubmit = (e?: React.FormEvent) => {
