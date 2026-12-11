@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #0F172A;
+    color: #F1F5F9;
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes lantern-glow {
+  0%, 100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes rain-fall {
+  0% {
+    transform: translateY(-12px) translateX(0px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(150px) translateX(-10px);
+    opacity: 0;
+  }
+}
+
+@keyframes fog-drift {
+  0%, 100% {
+    transform: translateX(-12px);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateX(14px);
+    opacity: 0.72;
+  }
+}
+
+@keyframes firefly-fade {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.95);
+  }
+}
+
+@keyframes firefly-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(var(--tx, 10px), -10px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx2, 22px), -36px) scale(0.2);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-gentle 4.2s ease-in-out infinite;
+}
+
+.animate-lantern-glow {
+  animation: lantern-glow 3.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-twinkle {
+  animation: twinkle 3.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-rain {
+  animation: rain-fall 1.6s linear infinite;
+}
+
+.animate-fog-drift {
+  animation: fog-drift 7.5s ease-in-out infinite;
+}
+
+.animate-firefly-fade {
+  animation: firefly-fade 0.55s ease-out forwards;
+}
+
+.animate-firefly-spark {
+  animation: firefly-spark 0.65s ease-out forwards;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4);
+}

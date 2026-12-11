@@ -1,0 +1,317 @@
+import type {
+  LevelInfo,
+  LumaMode,
+  MoodTag,
+  QuietLoopState,
+  QuietNote,
+  WeatherState,
+} from '../types/quietloop'
+
+export const MOOD_OPTIONS: {
+  id: MoodTag
+  label: string
+  description: string
+  testId: string
+  badgeClass: string
+  activeClass: string
+}[] = [
+  {
+    id: 'heavy',
+    label: 'Berat / Cemas',
+    description: 'Pikiran terasa menekan atau penuh kekhawatiran',
+    testId: 'mood-select-heavy',
+    badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+    activeClass: 'bg-sky-500/25 text-sky-100 border-sky-400 ring-2 ring-sky-400/30',
+  },
+  {
+    id: 'looping',
+    label: 'Muter-muter',
+    description: 'Terus mengulang skenario yang sama di kepala',
+    testId: 'mood-select-looping',
+    badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
+    activeClass: 'bg-indigo-500/25 text-indigo-100 border-indigo-400 ring-2 ring-indigo-400/30',
+  },
+  {
+    id: 'neutral',
+    label: 'Netral',
+    description: 'Sekadar mencatat atau mengamati perasaan saat ini',
+    testId: 'mood-select-neutral',
+    badgeClass: 'bg-slate-500/20 text-slate-300 border-slate-400/30',
+    activeClass: 'bg-slate-600/40 text-slate-100 border-slate-300 ring-2 ring-slate-400/30',
+  },
+  {
+    id: 'relieved',
+    label: 'Lega',
+    description: 'Ada ruang bernapas dan rasa tenang yang hadir',
+    testId: 'mood-select-relieved',
+    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+    activeClass: 'bg-amber-500/25 text-amber-100 border-amber-400 ring-2 ring-amber-400/30',
+  },
+]
+
+export const WEATHER_META: Record<
+  WeatherState,
+  { label: string; subtitle: string; badgeClass: string }
+> = {
+  starry_sky: {
+    label: 'Langit Berbintang',
+    subtitle: 'Langit malam bersih, pikiran terasa lapang.',
+    badgeClass: 'bg-amber-400/15 text-amber-200 border-amber-400/30',
+  },
+  gentle_breeze: {
+    label: 'Angin Sepoi',
+    subtitle: 'Udara malam sejuk dan perlahan menenangkan.',
+    badgeClass: 'bg-teal-400/15 text-teal-200 border-teal-400/30',
+  },
+  light_rain: {
+    label: 'Gerimis Ringan',
+    subtitle: 'Rintik gerimis turun pelan. Luma berteduh bersamamu.',
+    badgeClass: 'bg-sky-400/15 text-sky-200 border-sky-400/30',
+  },
+  thick_fog: {
+    label: 'Kabut Tebal',
+    subtitle: 'Kabut sedang pekat, tapi lentera Luma tetap menyala.',
+    badgeClass: 'bg-indigo-400/20 text-indigo-200 border-indigo-400/35',
+  },
+}
+
+const LEVEL_THRESHOLDS = [
+  { minXP: 0, title: 'Penjaga Lentera Pemula' },
+  { minXP: 25, title: 'Pereda Kabut' },
+  { minXP: 60, title: 'Sahabat Hening' },
+  { minXP: 110, title: 'Penjaga Senja' },
+  { minXP: 180, title: 'Pengurai Bintang' },
+  { minXP: 260, title: 'Jiwa Jernih' },
+]
+
+export function calculateLevel(clarityXP: number): LevelInfo {
+  const safeXP = Math.max(0, clarityXP)
+  let levelIndex = 0
+
+  for (let i = 0; i < LEVEL_THRESHOLDS.length; i++) {
+    if (safeXP >= LEVEL_THRESHOLDS[i].minXP) {
+      levelIndex = i
+    }
+  }
+
+  const currentThreshold = LEVEL_THRESHOLDS[levelIndex]
+  const nextThreshold = LEVEL_THRESHOLDS[levelIndex + 1]
+
+  if (!nextThreshold) {
+    // Beyond max defined tier: scale every +100 XP
+    const extraLevels = Math.floor((safeXP - currentThreshold.minXP) / 100)
+    const level = LEVEL_THRESHOLDS.length + extraLevels
+    const baseXP = currentThreshold.minXP + extraLevels * 100
+    const progressPercent = Math.min(100, Math.round(((safeXP - baseXP) / 100) * 100))
+    return {
+      level,
+      title: currentThreshold.title,
+      currentLevelXP: safeXP - baseXP,
+      nextLevelXP: 100,
+      progressPercent,
+    }
+  }
+
+  const span = nextThreshold.minXP - currentThreshold.minXP
+  const gained = safeXP - currentThreshold.minXP
+  return {
+    level: levelIndex + 1,
+    title: currentThreshold.title,
+    currentLevelXP: gained,
+    nextLevelXP: span,
+    progressPercent: Math.min(100, Math.round((gained / span) * 100)),
+  }
+}
+
+export function getWeatherState(fogLoad: number, lastMood?: MoodTag): WeatherState {
+  if (fogLoad >= 3) return 'thick_fog'
+  if (fogLoad >= 1) return 'light_rain'
+  if (lastMood === 'neutral') return 'gentle_breeze'
+  return 'starry_sky'
+}
+
+export function getLumaMode(weather: WeatherState, lastMood?: MoodTag, lastAction?: QuietLoopState['lastAction']): LumaMode {
+  if (weather === 'thick_fog') return 'lantern'
+  if (weather === 'light_rain') return 'shelter'
+  if (lastAction === 'breathe' || lastMood === 'neutral') return 'tea'
+  if (lastMood === 'relieved' || lastAction === 'reflect' || lastAction === 'release') return 'happy'
+  return 'calm'
+}
+
+export function getLumaDialogue(
+  weather: WeatherState,
+  lastMood?: MoodTag,
+  lastAction?: QuietLoopState['lastAction']
+): string {
+  if (lastAction === 'breathe') {
+    return 'Napasmu terasa lebih teratur sekarang. Tidak apa-apa melangkah pelan-pelan.'
+  }
+  if (lastAction === 'reflect') {
+    return 'Kamu berhasil memisahkan fakta dari kekhawatiran. Kabutnya mulai menipis, lihat deh.'
+  }
+  if (lastAction === 'release') {
+    return 'Catatan itu sudah berubah menjadi kunang-kunang. Terima kasih sudah berbaik hati pada dirimu.'
+  }
+  if (lastAction === 'dump_heavy') {
+    if (weather === 'thick_fog') {
+      return 'Kabutnya memang lagi tebal. Aku nyalakan lentera paling hangat supaya kamu tidak sendirian di sini.'
+    }
+    return 'Pikiranmu lagi penuh ya? Taruh dulu di sini, biar aku bantu pegangin sebentar.'
+  }
+  if (lastAction === 'dump_light') {
+    if (lastMood === 'relieved') {
+      return 'Senang mendengarnya! Langit malam ikut terasa lebih lapang malam ini.'
+    }
+    return 'Terima kasih sudah singgah dan menyapa dirimu sendiri. Teh hangatnya masih mengepul.'
+  }
+
+  switch (weather) {
+    case 'thick_fog':
+      return 'Kabut sedang pekat, tapi kamu tidak harus membereskan semuanya detik ini juga.'
+    case 'light_rain':
+      return 'Gerimis turun pelan. Kita berteduh sebentar ya, sampai kepalamu terasa lebih ringan.'
+    case 'gentle_breeze':
+      return 'Angin malam bertiup tenang. Ada pikiran yang ingin kamu titipkan malam ini?'
+    case 'starry_sky':
+    default:
+      return 'Selamat datang di ruang tenangmu. Apa pun yang ada di kepalamu, aman untuk ditaruh di sini.'
+  }
+}
+
+export function isHeavyMood(mood: MoodTag): boolean {
+  return mood === 'heavy' || mood === 'looping'
+}
+
+export function createInitialState(): QuietLoopState {
+  return {
+    notes: [],
+    fogLoad: 0,
+    clarityXP: 0,
+    lastMood: undefined,
+    lastAction: 'init',
+    pinCode: null,
+    pinEnabled: false,
+  }
+}
+
+export function addNoteToState(
+  state: QuietLoopState,
+  payload: {
+    content: string
+    mood: MoodTag
+    fact?: string
+    assumption?: string
+  }
+): QuietLoopState {
+  const trimmedContent = payload.content.trim()
+  if (!trimmedContent) return state
+
+  const trimmedFact = payload.fact?.trim() || undefined
+  const trimmedAssumption = payload.assumption?.trim() || undefined
+  const hasReflection = Boolean(trimmedFact || trimmedAssumption)
+  const heavy = isHeavyMood(payload.mood)
+
+  const now = new Date().toISOString()
+  const newNote: QuietNote = {
+    id: `ql_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    content: trimmedContent,
+    mood: payload.mood,
+    status: heavy && !hasReflection ? 'foggy' : 'clear',
+    fact: trimmedFact,
+    assumption: trimmedAssumption,
+    createdAt: now,
+    reflectedAt: hasReflection ? now : undefined,
+  }
+
+  let fogDelta = 0
+  let xpDelta = 0
+  let lastAction: QuietLoopState['lastAction'] = 'dump_light'
+
+  if (heavy) {
+    if (hasReflection) {
+      // +5 for dumping heavy thought, +15 for immediate reflection, net fogLoad 0
+      xpDelta = 20
+      fogDelta = 0
+      lastAction = 'reflect'
+    } else {
+      fogDelta = 1
+      xpDelta = 5
+      lastAction = 'dump_heavy'
+    }
+  } else {
+    xpDelta = 10
+    lastAction = 'dump_light'
+  }
+
+  return {
+    ...state,
+    notes: [newNote, ...state.notes],
+    fogLoad: Math.max(0, state.fogLoad + fogDelta),
+    clarityXP: state.clarityXP + xpDelta,
+    lastMood: payload.mood,
+    lastAction,
+  }
+}
+
+export function reflectNoteInState(
+  state: QuietLoopState,
+  noteId: string,
+  fact: string,
+  assumption: string
+): QuietLoopState {
+  const target = state.notes.find((n) => n.id === noteId)
+  if (!target) return state
+
+  const trimmedFact = fact.trim()
+  const trimmedAssumption = assumption.trim()
+  if (!trimmedFact && !trimmedAssumption) return state
+
+  const wasFoggy = target.status === 'foggy'
+  const now = new Date().toISOString()
+
+  return {
+    ...state,
+    notes: state.notes.map((n) =>
+      n.id === noteId
+        ? {
+            ...n,
+            fact: trimmedFact || undefined,
+            assumption: trimmedAssumption || undefined,
+            status: 'clear',
+            updatedAt: now,
+            reflectedAt: n.reflectedAt || now,
+          }
+        : n
+    ),
+    fogLoad: wasFoggy ? Math.max(0, state.fogLoad - 1) : state.fogLoad,
+    clarityXP: wasFoggy ? state.clarityXP + 15 : state.clarityXP,
+    lastAction: 'reflect',
+  }
+}
+
+export function completeBreathingInState(state: QuietLoopState, noteId?: string): QuietLoopState {
+  return {
+    ...state,
+    notes: noteId
+      ? state.notes.map((n) =>
+          n.id === noteId ? { ...n, breathingCompleted: true, updatedAt: new Date().toISOString() } : n
+        )
+      : state.notes,
+    clarityXP: state.clarityXP + 10,
+    lastAction: 'breathe',
+  }
+}
+
+export function releaseNoteFromState(state: QuietLoopState, noteId: string): QuietLoopState {
+  const target = state.notes.find((n) => n.id === noteId)
+  if (!target) return state
+
+  const wasFoggy = target.status === 'foggy'
+  return {
+    ...state,
+    notes: state.notes.filter((n) => n.id !== noteId),
+    fogLoad: wasFoggy ? Math.max(0, state.fogLoad - 1) : state.fogLoad,
+    clarityXP: state.clarityXP + 10,
+    lastAction: 'release',
+  }
+}

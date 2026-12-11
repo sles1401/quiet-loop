@@ -1,0 +1,129 @@
+import '@testing-library/jest-dom/vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import App from '../App'
+import {
+  addNoteToState,
+  calculateLevel,
+  completeBreathingInState,
+  createInitialState,
+  getWeatherState,
+  reflectNoteInState,
+  releaseNoteFromState,
+} from '../utils/gameLogic'
+
+describe('QuietLoop Game Mechanics', () => {
+  it('increases fogLoad +1 and clarityXP +5 for heavy/looping notes and updates weather', () => {
+    let state = createInitialState()
+    expect(getWeatherState(state.fogLoad)).toBe('starry_sky')
+
+    state = addNoteToState(state, { content: 'Takut gagal besok', mood: 'heavy' })
+    expect(state.fogLoad).toBe(1)
+    expect(state.clarityXP).toBe(5)
+    expect(getWeatherState(state.fogLoad)).toBe('light_rain')
+
+    state = addNoteToState(state, { content: 'Muter terus di kepala', mood: 'looping' })
+    state = addNoteToState(state, { content: 'Masih kepikiran', mood: 'heavy' })
+    expect(state.fogLoad).toBe(3)
+    expect(state.clarityXP).toBe(15)
+    expect(getWeatherState(state.fogLoad)).toBe('thick_fog')
+  })
+
+  it('increases clarityXP +10 for neutral/relieved notes without adding fogLoad', () => {
+    let state = createInitialState()
+    state = addNoteToState(state, { content: 'Hari ini lumayan tenang', mood: 'neutral' })
+    expect(state.fogLoad).toBe(0)
+    expect(state.clarityXP).toBe(10)
+    expect(getWeatherState(state.fogLoad, state.lastMood)).toBe('gentle_breeze')
+
+    state = addNoteToState(state, { content: 'Akhirnya lega', mood: 'relieved' })
+    expect(state.fogLoad).toBe(0)
+    expect(state.clarityXP).toBe(20)
+    expect(getWeatherState(state.fogLoad, state.lastMood)).toBe('starry_sky')
+  })
+
+  it('reduces fogLoad -1 (never below 0) and adds +15 clarityXP when reflecting Fact vs Assumption', () => {
+    let state = createInitialState()
+    state = addNoteToState(state, { content: 'Khawatir presentasi', mood: 'heavy' })
+    const noteId = state.notes[0].id
+
+    state = reflectNoteInState(state, noteId, 'Slide sudah siap 90%', 'Belum tentu semua orang mengkritik')
+    expect(state.fogLoad).toBe(0)
+    expect(state.clarityXP).toBe(20) // 5 + 15
+    expect(state.notes[0].status).toBe('clear')
+  })
+
+  it('awards +10 clarityXP on breathing quest and +10 on release (and -1 fogLoad if foggy)', () => {
+    let state = createInitialState()
+    state = addNoteToState(state, { content: 'Cemas', mood: 'heavy' })
+    const noteId = state.notes[0].id
+
+    state = completeBreathingInState(state, noteId)
+    expect(state.clarityXP).toBe(15) // 5 + 10
+
+    state = releaseNoteFromState(state, noteId)
+    expect(state.fogLoad).toBe(0)
+    expect(state.clarityXP).toBe(25) // 15 + 10
+    expect(state.notes).toHaveLength(0)
+    expect(calculateLevel(state.clarityXP).level).toBe(2)
+  })
+})
+
+describe('QuietLoop UI Integration', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers()
+  })
+
+  it('renders Sanctuary, Quick Dump, handles heavy note dump, reflection, and release', () => {
+    render(<App />)
+
+    expect(screen.getByTestId('luma-status-badge')).toHaveTextContent('Langit Berbintang')
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('0')
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('0')
+
+    // Submit a heavy note
+    fireEvent.click(screen.getByTestId('mood-select-heavy'))
+    fireEvent.change(screen.getByTestId('note-input'), {
+      target: { value: 'Kepalaku penuh dengan tugas besok' },
+    })
+    fireEvent.click(screen.getByTestId('submit-note-btn'))
+
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('1')
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('5')
+    expect(screen.getByTestId('luma-status-badge')).toHaveTextContent('Gerimis Ringan')
+
+    // Open reflection on note card
+    fireEvent.click(screen.getByTestId('reflect-quest-btn'))
+    fireEvent.change(screen.getByTestId('card-fact-input'), {
+      target: { value: 'Tugas utama tinggal 1 bagian kecil' },
+    })
+    fireEvent.click(screen.getByTestId('save-reflect-btn'))
+
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('0')
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('20')
+    expect(screen.getByTestId('luma-status-badge')).toHaveTextContent('Langit Berbintang')
+
+    // Release note with firefly animation delay
+    fireEvent.click(screen.getByTestId('release-note-btn'))
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('30')
+    expect(screen.getByTestId('empty-notes-state')).toBeInTheDocument()
+
+    vi.useRealTimers()
+  })
+
+  it('allows enabling PIN lock via pin-lock-toggle', () => {
+    render(<App />)
+
+    fireEvent.click(screen.getByTestId('pin-lock-toggle'))
+    expect(screen.getByTestId('pin-setup-modal')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByTestId('pin-setup-input'), { target: { value: '1234' } })
+    fireEvent.click(screen.getByTestId('save-pin-btn'))
+
+    expect(screen.getByTestId('pin-lock-toggle')).toHaveTextContent('PIN Aktif')
+  })
+})
