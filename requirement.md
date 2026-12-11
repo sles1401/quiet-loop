@@ -31,6 +31,7 @@
   - `Netral` (`neutral`) & `Lega` (`relieved`) → `clarityXP +10`, status `Sudah Jernih`.
 - **Bantu Urai Pikiran (Opsional):** Kolom **Fakta yang Terjadi** dan **Asumsi / Kekhawatiran**.
 - **Curhat Suara (*Voice-to-Text* Lokal):** Tombol mikrofon (`SpeechRecognition` / `webkitSpeechRecognition`, bahasa `id-ID`, mode `continuous`) dengan penanganan error spesifik jika izin mikrofon diblokir atau tidak didukung *webview*.
+- **Tumpah & Pilah Pikiran (*Quick De-Loop & Parking Flow*)** (`src/components/DeLoopModal.tsx`): Alur 3 langkah saat kepala terasa penuh: (1) tuang cepat teks mentah atau dikte suara tanpa menyortir, (2) pilah ke laci **Bisa Disentuh Nanti** vs. **Tunda / Parkirkan** langsung ke *Kotak Titip Pikiran*, dan (3) konfirmasi tenang dengan transisi 1 klik ke *Tarik Napas 30 Detik* atau *Mode Pengantar Tidur* (`clarityXP +10`, `fogLoad -1` min `0` jika ada pikiran yang diparkir).
 
 ### B. Micro-Quest & Aksi pada Kartu Catatan (`src/components/NoteCard.tsx`)
 - **Urai Fakta vs. Asumsi:** Mengisi atau melengkapi refleksi pada catatan berkabut (`fogLoad -1`, `clarityXP +15`, status menjadi `Sudah Jernih`).

@@ -259,6 +259,9 @@ export function getLumaDialogue(
   lastMood?: MoodTag,
   lastAction?: QuietLoopState['lastAction']
 ): string {
+  if (lastAction === 'deloop') {
+    return 'Semua yang ada di kepalamu sudah tertuang dan terpilah. Sisanya biar Luma yang jagain di Kotak Titip.'
+  }
   if (lastAction === 'minigame') {
     return 'Satu sesi jeda tenang selesai! Kamu baru saja memberi ruang aman bagi pikiranmu sendiri.'
   }
@@ -805,4 +808,50 @@ export function getDynamicAffirmations(
     )
   }
   return lines
+}
+
+export function completeDeLoopInState(
+  state: QuietLoopState,
+  payload: {
+    touchLaterItems: string[]
+    parkedItems: string[]
+  }
+): QuietLoopState {
+  const now = new Date()
+  const parkedUntil = new Date(now.getTime() + 10 * 60 * 60 * 1000).toISOString()
+
+  const touchNotes: QuietNote[] = payload.touchLaterItems
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .map((content, idx) => ({
+      id: `ql_dl_touch_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+      content,
+      mood: 'neutral' as const,
+      status: 'clear' as const,
+      createdAt: now.toISOString(),
+    }))
+
+  const parkedNotes: QuietNote[] = payload.parkedItems
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .map((content, idx) => ({
+      id: `ql_dl_park_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+      content,
+      mood: 'looping' as const,
+      status: 'foggy' as const,
+      createdAt: now.toISOString(),
+      parkedUntil,
+    }))
+
+  if (touchNotes.length === 0 && parkedNotes.length === 0) return state
+
+  const shouldReduceFog = parkedNotes.length > 0 && state.fogLoad > 0
+
+  return {
+    ...state,
+    notes: [...parkedNotes, ...touchNotes, ...state.notes],
+    fogLoad: shouldReduceFog ? Math.max(0, state.fogLoad - 1) : state.fogLoad,
+    clarityXP: state.clarityXP + 10,
+    lastAction: 'deloop',
+  }
 }

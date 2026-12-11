@@ -101,6 +101,7 @@ export interface QuietLoopState {
     | 'capsule'
     | 'counter_switch'
     | 'minigame'
+    | 'deloop'
     | 'init'
   pinCode: string | null
   pinEnabled: boolean

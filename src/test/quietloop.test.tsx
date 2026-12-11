@@ -432,4 +432,41 @@ describe('QuietLoop UI Integration', () => {
     }
     expect(screen.getByTestId('affirmation-reshuffle-notice')).toBeInTheDocument()
   })
+
+  it('completes Tumpah & Pilah Pikiran (De-Loop & Parking Flow) and updates XP, fogLoad, and ParkedThoughtsCard', () => {
+    render(<App />)
+
+    // Add a foggy note first so fogLoad is 1
+    fireEvent.change(screen.getByTestId('note-input'), {
+      target: { value: 'Pikiran penuh' },
+    })
+    fireEvent.click(screen.getByTestId('submit-note-btn'))
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('1')
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('5')
+
+    // Open Tumpah & Pilah Pikiran
+    fireEvent.click(screen.getByTestId('deloop-open-btn'))
+    expect(screen.getByTestId('deloop-step-dump')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByTestId('deloop-raw-input'), {
+      target: { value: 'Balas email besok\nRencana liburan bulan depan' },
+    })
+    fireEvent.click(screen.getByTestId('deloop-next-sort-btn'))
+    expect(screen.getByTestId('deloop-step-sort')).toBeInTheDocument()
+
+    // Put first item into Bisa Disentuh Nanti, keep second item in Tunda / Parkirkan
+    fireEvent.click(screen.getByTestId('deloop-bucket-touch-0'))
+    fireEvent.click(screen.getByTestId('deloop-save-btn'))
+
+    expect(screen.getByTestId('deloop-step-done')).toBeInTheDocument()
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('15') // 5 + 10
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('0')
+
+    // Transition to Breathing modal from step 3
+    fireEvent.click(screen.getByTestId('deloop-goto-breathe-btn'))
+    expect(screen.getByTestId('breathing-modal')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('breathing-close-btn'))
+
+    expect(screen.getByTestId('parked-thoughts-card')).toBeInTheDocument()
+  })
 })

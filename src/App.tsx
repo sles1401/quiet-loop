@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Download,
+  Layers,
   Lock,
   Moon,
   MoonStar,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react'
 import { BreathingModal } from './components/BreathingModal'
 import { DailyQuestsCard } from './components/DailyQuestsCard'
+import { DeLoopModal } from './components/DeLoopModal'
 import { MiniGamesModal } from './components/games/MiniGamesModal'
 import { FireflyAffirmationCard } from './components/FireflyAffirmationCard'
 import { GentleInsights } from './components/GentleInsights'
@@ -42,6 +44,7 @@ import {
   calculateLevel,
   completeBreathingInState,
   completeDailyQuestInState,
+  completeDeLoopInState,
   completeGiftBundleQuestInState,
   completeMiniGameInState,
   completeSleepWindDownInState,
@@ -82,6 +85,7 @@ export function App() {
   const [isBreathingOpen, setIsBreathingOpen] = useState(false)
   const [isWardrobeOpen, setIsWardrobeOpen] = useState(false)
   const [isSleepOpen, setIsSleepOpen] = useState(false)
+  const [isDeLoopOpen, setIsDeLoopOpen] = useState(false)
   const [isMiniGamesOpen, setIsMiniGamesOpen] = useState(false)
   const [miniGameSeedNote, setMiniGameSeedNote] = useState<QuietNote | undefined>(undefined)
   const [miniGameInitialId, setMiniGameInitialId] = useState<MiniGameId | null>(null)
@@ -286,6 +290,14 @@ export function App() {
     soundscape.playChime('soft')
   }
 
+  const handleCompleteDeLoop = (payload: {
+    touchLaterItems: string[]
+    parkedItems: string[]
+  }) => {
+    setState((prev) => completeDeLoopInState(prev, payload))
+    soundscape.playChime('soft')
+  }
+
   const handleReleaseNote = (noteId: string) => {
     setState((prev) => {
       setUndoSnapshot(prev)
@@ -369,6 +381,17 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setIsDeLoopOpen(true)}
+              data-testid="deloop-open-btn"
+              title="Tumpah & Pilah Pikiran"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-200 text-xs font-medium transition-colors cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Tumpah &amp; Pilah</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setIsSleepOpen(true)}
@@ -656,6 +679,14 @@ export function App() {
         isOpen={isSleepOpen}
         onClose={() => setIsSleepOpen(false)}
         onComplete={handleCompleteSleep}
+      />
+
+      <DeLoopModal
+        isOpen={isDeLoopOpen}
+        onClose={() => setIsDeLoopOpen(false)}
+        onComplete={handleCompleteDeLoop}
+        onGoToBreathing={() => handleOpenBreathing(undefined)}
+        onGoToSleep={() => setIsSleepOpen(true)}
       />
 
       <MiniGamesModal
