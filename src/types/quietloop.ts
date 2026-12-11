@@ -60,7 +60,20 @@ export type MiniGameId =
   | 'jejak_bukti'
   | 'jalur_lentera'
 
-export type MiniGameCategory = 'all' | 'reaksi' | 'penuh' | 'tegang'
+export type MiniGameCategory = 'all' | 'reaksi' | 'penuh' | 'tegang' | 'low_energy'
+
+export interface MiniGameLog {
+  gameId: MiniGameId
+  completedAt: string
+}
+
+export interface GiftBundleQuest {
+  id: string
+  label: string
+  xp: number
+  rewardType: 'xp' | 'firefly' | 'calm_fog'
+  completed: boolean
+}
 
 export interface CounterSwitchLog {
   id: string
@@ -97,6 +110,8 @@ export interface QuietLoopState {
   timeCapsules?: TimeCapsule[]
   counterSwitchLogs?: CounterSwitchLog[]
   miniGameStats?: Partial<Record<MiniGameId, number>>
+  miniGameLogs?: MiniGameLog[]
+  giftBundle?: GiftBundleQuest[]
 }
 
 export interface LevelInfo {

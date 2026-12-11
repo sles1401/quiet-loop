@@ -9,6 +9,7 @@ export interface MiniGameMeta {
   duration: string
   reducesFog?: boolean
   addsFirefly?: boolean
+  lowEnergy?: boolean
 }
 
 export const MINIGAME_CATEGORIES: {
@@ -16,6 +17,7 @@ export const MINIGAME_CATEGORIES: {
   label: string
 }[] = [
   { id: 'all', label: 'Semua (11)' },
+  { id: 'low_energy', label: 'Energi Rendah / Lelah' },
   { id: 'reaksi', label: 'Reaksi Berkebalikan' },
   { id: 'penuh', label: 'Kepala Penuh & Muter' },
   { id: 'tegang', label: 'Kosong & Tegang' },
@@ -57,6 +59,7 @@ export const MINIGAMES_CATALOG: MiniGameMeta[] = [
     xp: 10,
     duration: '40–60 dtk',
     addsFirefly: true,
+    lowEnergy: true,
   },
   {
     id: 'timbangan_kendali',
@@ -92,6 +95,7 @@ export const MINIGAMES_CATALOG: MiniGameMeta[] = [
     category: 'tegang',
     xp: 10,
     duration: '45–90 dtk',
+    lowEnergy: true,
   },
   {
     id: 'botol_esok',
@@ -117,5 +121,6 @@ export const MINIGAMES_CATALOG: MiniGameMeta[] = [
     xp: 15,
     duration: '45–90 dtk',
     reducesFog: true,
+    lowEnergy: true,
   },
 ]

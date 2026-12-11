@@ -1,22 +1,28 @@
 import React, { useEffect, useState } from 'react'
 import { CheckCircle2, Timer } from 'lucide-react'
-import type { CounterChoiceId } from '../../types/quietloop'
+import type { CounterChoiceId, QuietNote } from '../../types/quietloop'
 import { COUNTER_CHOICES, COUNTER_SCENARIOS } from '../../utils/gameLogic'
 import { GameShell } from './GameShell'
 
 interface JedaSatuDetikGameProps {
+  seedNote?: QuietNote
   onBack: () => void
   onComplete: () => void
 }
 
 export const JedaSatuDetikGame: React.FC<JedaSatuDetikGameProps> = ({
+  seedNote,
   onBack,
   onComplete,
 }) => {
   const [scenarioIdx, setScenarioIdx] = useState(0)
-  const [customFact, setCustomFact] = useState('')
-  const [customReaction, setCustomReaction] = useState('')
-  const [isCustom, setIsCustom] = useState(false)
+  const [customFact, setCustomFact] = useState(
+    seedNote?.fact?.trim() || ''
+  )
+  const [customReaction, setCustomReaction] = useState(
+    seedNote?.content || ''
+  )
+  const [isCustom, setIsCustom] = useState(Boolean(seedNote))
   const [selectedChoice, setSelectedChoice] = useState<CounterChoiceId | null>(null)
   const [pauseLeft, setPauseLeft] = useState<number | null>(null)
 

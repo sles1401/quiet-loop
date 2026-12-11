@@ -1,8 +1,10 @@
 import React, { useState } from 'react'
 import { Check, Scissors } from 'lucide-react'
+import type { QuietNote } from '../../types/quietloop'
 import { GameShell } from './GameShell'
 
 interface PangkasAkarGameProps {
+  seedNote?: QuietNote
   onBack: () => void
   onComplete: () => void
 }
@@ -32,10 +34,13 @@ const TODAY_ACTIONS = [
 ]
 
 export const PangkasAkarGame: React.FC<PangkasAkarGameProps> = ({
+  seedNote,
   onBack,
   onComplete,
 }) => {
-  const [worryRoot, setWorryRoot] = useState('Kepalaku muter memikirkan hal yang belum selesai')
+  const [worryRoot, setWorryRoot] = useState(
+    seedNote?.content || 'Kepalaku muter memikirkan hal yang belum selesai'
+  )
   const [prunedIds, setPrunedIds] = useState<string[]>([])
   const [chosenAction, setChosenAction] = useState<string | null>(null)
 

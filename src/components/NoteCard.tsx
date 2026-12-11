@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Check, Clock, Scale, Sparkles, Wind } from 'lucide-react'
+import { Check, Clock, Gamepad2, Scale, Sparkles, Wind } from 'lucide-react'
 import type { QuietNote } from '../types/quietloop'
 import { MOOD_OPTIONS } from '../utils/gameLogic'
 
@@ -7,6 +7,7 @@ interface NoteCardProps {
   note: QuietNote
   onReflect: (noteId: string, fact: string, assumption: string) => void
   onBreathe: (noteId: string) => void
+  onOpenMiniGame: (note: QuietNote) => void
   onPark: (noteId: string) => void
   onRelease: (noteId: string) => void
 }
@@ -28,6 +29,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   note,
   onReflect,
   onBreathe,
+  onOpenMiniGame,
   onPark,
   onRelease,
 }) => {
@@ -208,6 +210,18 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           <Wind className="w-3.5 h-3.5" />
           Tarik Napas 30 Detik
         </button>
+
+        {isFoggy && (
+          <button
+            type="button"
+            onClick={() => onOpenMiniGame(note)}
+            data-testid="note-open-minigame-btn"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-400/25 text-teal-300 text-xs font-medium transition-colors cursor-pointer"
+          >
+            <Gamepad2 className="w-3.5 h-3.5" />
+            Urai di Ruang Bermain
+          </button>
+        )}
 
         {isFoggy && (
           <button

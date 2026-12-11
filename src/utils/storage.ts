@@ -38,6 +38,8 @@ export function loadQuietLoopState(): QuietLoopState {
         parsed.miniGameStats && typeof parsed.miniGameStats === 'object'
           ? parsed.miniGameStats
           : {},
+      miniGameLogs: Array.isArray(parsed.miniGameLogs) ? parsed.miniGameLogs : [],
+      giftBundle: Array.isArray(parsed.giftBundle) ? parsed.giftBundle : [],
     }
   } catch {
     return createInitialState()

@@ -367,5 +367,44 @@ describe('QuietLoop UI Integration', () => {
 
     // Base 15 XP + 5 XP bundle quest = 20 XP
     expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('20')
+
+    // GiftBundleTracker persists remaining quests outside the modal
+    fireEvent.click(screen.getByTestId('minigames-close-btn'))
+    expect(screen.getByTestId('gift-bundle-tracker')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('bundle-tracker-quest-song'))
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('25')
+    expect(screen.getByTestId('firefly-count-value')).toHaveTextContent('1')
+
+    // GentleInsights shows top mini-game chip
+    fireEvent.click(screen.getByTestId('gentle-insights-toggle'))
+    expect(screen.getByTestId('insights-top-game-chip')).toHaveTextContent(
+      'Jalur Lentera ke Garis Finis'
+    )
+  })
+
+  it('supports context-aware launch from a foggy note and low-energy filter preset', () => {
+    render(<App />)
+
+    // Add a heavy note and launch mini-game directly from NoteCard
+    fireEvent.change(screen.getByTestId('note-input'), {
+      target: { value: 'Pikiran berat dari catatan' },
+    })
+    fireEvent.click(screen.getByTestId('submit-note-btn'))
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('1')
+
+    fireEvent.click(screen.getByTestId('note-open-minigame-btn'))
+    expect(screen.getByTestId('minigame-shell')).toHaveTextContent('Jeda 1 Detik')
+    fireEvent.click(screen.getByTestId('hub-jeda-choice-pause_urge'))
+    fireEvent.click(screen.getByTestId('minigame-complete-btn'))
+
+    expect(screen.getByTestId('fog-load-value')).toHaveTextContent('0')
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('15')
+
+    // Verify low-energy filter preset
+    fireEvent.click(screen.getByTestId('minigame-filter-low_energy'))
+    expect(screen.getByTestId('minigame-card-rakit_napas')).toBeInTheDocument()
+    expect(screen.getByTestId('minigame-card-radar_tubuh')).toBeInTheDocument()
+    expect(screen.getByTestId('minigame-card-jalur_lentera')).toBeInTheDocument()
+    expect(screen.queryByTestId('minigame-card-pemilah_kabut')).not.toBeInTheDocument()
   })
 })

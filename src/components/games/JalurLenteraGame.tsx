@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, Circle, Gift, Sparkles } from 'lucide-react'
+import type { GiftBundleQuest } from '../../types/quietloop'
 import { soundscape } from '../../utils/soundscape'
 import { GameShell } from './GameShell'
 
 interface JalurLenteraGameProps {
+  relaxedMode?: boolean
   onBack: () => void
-  onComplete: (bonusXP: number) => void
+  onComplete: (extra: { bonusXP: number; unlockedBundle: GiftBundleQuest[] }) => void
 }
 
 interface PlatformDef {
@@ -46,27 +48,31 @@ const PATROL_CLOUDS = [
 const GIFT_X = 900
 const GIFT_Y = 98
 
-const CREATIVE_GIFT_QUESTS = [
+const CREATIVE_GIFT_QUESTS: (Omit<GiftBundleQuest, 'completed'> & { hasInput?: boolean })[] = [
   {
     id: 'nickname',
     label: 'Beri nama lucu untuk overthinking-mu hari ini (misal: "Si Drama Jam 2")',
     xp: 5,
+    rewardType: 'calm_fog',
     hasInput: true,
   },
   {
     id: 'window',
     label: 'Misi 20 Detik: Tatap objek terjauh di luar jendela atau ujung ruangan',
     xp: 5,
+    rewardType: 'xp',
   },
   {
     id: 'posture',
     label: 'Reset Fisik: Pindah posisi duduk atau berdiri 10 detik untuk memutus loop',
     xp: 5,
+    rewardType: 'xp',
   },
   {
     id: 'song',
     label: 'Jeda Musik: Putar 1 lagu favoritmu & dengarkan 1 bagian reff dengan sadar',
     xp: 5,
+    rewardType: 'firefly',
   },
 ]
 
@@ -77,6 +83,7 @@ function getPlatformPos(p: PlatformDef, t: number) {
 }
 
 export const JalurLenteraGame: React.FC<JalurLenteraGameProps> = ({
+  relaxedMode = false,
   onBack,
   onComplete,
 }) => {
@@ -170,8 +177,8 @@ export const JalurLenteraGame: React.FC<JalurLenteraGameProps> = ({
             }
           }
 
-          // Gentle bounce if touching patrolling overthinking cloud
-          if (bumpCooldownRef.current === 0) {
+          // Gentle bounce if touching patrolling overthinking cloud (disabled in relaxedMode)
+          if (!relaxedMode && bumpCooldownRef.current === 0) {
             for (const c of PATROL_CLOUDS) {
               const cx = c.baseX + Math.sin(nextT * c.speed) * c.range
               if (Math.hypot(nextX - cx, nextY + 12 - c.y) < 16) {
@@ -230,10 +237,35 @@ export const JalurLenteraGame: React.FC<JalurLenteraGameProps> = ({
   // Smooth side-scrolling camera clamped to [0, WORLD_WIDTH - VIEW_WIDTH]
   const cameraX = Math.max(0, Math.min(WORLD_WIDTH - VIEW_WIDTH, pos.x - 140))
 
+  const handleCompleteRun = () => {
+    const unlockedBundle: GiftBundleQuest[] = CREATIVE_GIFT_QUESTS.map((q) => ({
+      id: q.id,
+      label:
+        q.id === 'nickname' && worryNickname.trim()
+          ? `${q.label} — "${worryNickname.trim()}"`
+          : q.label,
+      xp: q.xp,
+      rewardType: q.rewardType,
+      completed: checkedBundleIds.includes(q.id),
+    }))
+    onComplete({
+      bonusXP: sparkBonus + bundleXP,
+      unlockedBundle,
+    })
+  }
+
   return (
     <GameShell
-      title="Jalur Lentera ke Garis Finis (Quest Gift Run)"
-      instruction="Lompati celah, pijakan bergerak, dan awan pikiran (Panah / A-D / Spasi, atau tombol layar). Kumpulkan bintang lentera & buka Kotak Hadiah!"
+      title={
+        relaxedMode
+          ? 'Jalur Lentera Santai (Mode Energi Rendah)'
+          : 'Jalur Lentera ke Garis Finis (Quest Gift Run)'
+      }
+      instruction={
+        relaxedMode
+          ? 'Mode santai tanpa awan patroli. Jalan pelan menuju Kotak Hadiah untuk membuka bundel misi.'
+          : 'Lompati celah, pijakan bergerak, dan awan pikiran (Panah / A-D / Spasi, atau tombol layar). Kumpulkan bintang lentera & buka Kotak Hadiah!'
+      }
       lumaMessage={
         reachedFinish
           ? `Hebat! Kamu mengumpulkan ${collectedSparks.length}/3 Bintang Lentera dan membuka Kotak Hadiah kreatif!`
@@ -243,7 +275,7 @@ export const JalurLenteraGame: React.FC<JalurLenteraGameProps> = ({
       canComplete={reachedFinish}
       completeLabel={`Selesai & Terima +${totalXP} Clarity XP`}
       onBack={onBack}
-      onComplete={() => onComplete(sparkBonus + bundleXP)}
+      onComplete={handleCompleteRun}
     >
       <div className="flex flex-col gap-3">
         {/* Progress & Spark Counter */}
@@ -315,8 +347,9 @@ export const JalurLenteraGame: React.FC<JalurLenteraGameProps> = ({
               )
             })}
 
-            {/* Patrolling Overthinking Clouds */}
-            {PATROL_CLOUDS.map((c) => {
+            {/* Patrolling Overthinking Clouds (hidden in relaxedMode) */}
+            {!relaxedMode &&
+              PATROL_CLOUDS.map((c) => {
               const cx = c.baseX + Math.sin(tickCount * c.speed) * c.range
               return (
                 <g key={c.id} transform={`translate(${cx}, ${c.y})`}>

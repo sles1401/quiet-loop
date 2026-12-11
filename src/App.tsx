@@ -17,6 +17,7 @@ import { DailyQuestsCard } from './components/DailyQuestsCard'
 import { MiniGamesModal } from './components/games/MiniGamesModal'
 import { FireflyAffirmationCard } from './components/FireflyAffirmationCard'
 import { GentleInsights } from './components/GentleInsights'
+import { GiftBundleTracker } from './components/GiftBundleTracker'
 import { LumaSanctuary } from './components/LumaSanctuary'
 import { NoteCard } from './components/NoteCard'
 import { ParkedThoughtsCard } from './components/ParkedThoughtsCard'
@@ -27,10 +28,12 @@ import { TimeCapsuleCard } from './components/TimeCapsuleCard'
 import { WardrobeModal } from './components/WardrobeModal'
 import type {
   FilterTab,
+  GiftBundleQuest,
   LumaWardrobe,
   MiniGameId,
   MoodTag,
   QuietLoopState,
+  QuietNote,
 } from './types/quietloop'
 import {
   addNoteToState,
@@ -38,9 +41,11 @@ import {
   calculateLevel,
   completeBreathingInState,
   completeDailyQuestInState,
+  completeGiftBundleQuestInState,
   completeMiniGameInState,
   completeSleepWindDownInState,
   DEFAULT_WARDROBE,
+  dismissGiftBundleInState,
   getLumaDialogue,
   getLumaMode,
   getWeatherState,
@@ -77,6 +82,8 @@ export function App() {
   const [isWardrobeOpen, setIsWardrobeOpen] = useState(false)
   const [isSleepOpen, setIsSleepOpen] = useState(false)
   const [isMiniGamesOpen, setIsMiniGamesOpen] = useState(false)
+  const [miniGameSeedNote, setMiniGameSeedNote] = useState<QuietNote | undefined>(undefined)
+  const [miniGameInitialId, setMiniGameInitialId] = useState<MiniGameId | null>(null)
   const [isPinModalOpen, setIsPinModalOpen] = useState(false)
   const [isLocked, setIsLocked] = useState<boolean>(() => {
     const initial = loadQuietLoopState()
@@ -239,15 +246,38 @@ export function App() {
     setState((prev) => completeSleepWindDownInState(prev, closingThought))
   }
 
+  const handleOpenMiniGamesFromNote = (note: QuietNote) => {
+    setMiniGameSeedNote(note)
+    setMiniGameInitialId(note.mood === 'looping' ? 'pangkas_akar' : 'jeda_1_detik')
+    setIsMiniGamesOpen(true)
+  }
+
+  const handleOpenMiniGamesHub = () => {
+    setMiniGameSeedNote(undefined)
+    setMiniGameInitialId(null)
+    setIsMiniGamesOpen(true)
+  }
+
   const handleCompleteMiniGame = (payload: {
     gameId: MiniGameId
     xpReward: number
     reduceFog?: boolean
     addFirefly?: boolean
     parkedThoughts?: string[]
+    linkedNoteId?: string
+    unlockedBundle?: GiftBundleQuest[]
   }) => {
     setState((prev) => completeMiniGameInState(prev, payload))
     soundscape.playChime('soft')
+  }
+
+  const handleCompleteGiftBundleQuest = (questId: string) => {
+    setState((prev) => completeGiftBundleQuestInState(prev, questId))
+    soundscape.playChime('soft')
+  }
+
+  const handleDismissGiftBundle = () => {
+    setState((prev) => dismissGiftBundleInState(prev))
   }
 
   const handleReleaseNote = (noteId: string) => {
@@ -431,7 +461,7 @@ export function App() {
               levelInfo={levelInfo}
               wardrobe={wardrobe}
               onOpenWardrobe={() => setIsWardrobeOpen(true)}
-              onOpenMiniGames={() => setIsMiniGamesOpen(true)}
+              onOpenMiniGames={handleOpenMiniGamesHub}
             />
             <DailyQuestsCard
               progress={state.dailyQuests}
@@ -449,13 +479,22 @@ export function App() {
               onUnpark={handleUnparkNote}
             />
 
+            <GiftBundleTracker
+              bundle={state.giftBundle ?? []}
+              onCompleteQuest={handleCompleteGiftBundleQuest}
+              onDismiss={handleDismissGiftBundle}
+            />
+
             <TimeCapsuleCard
               capsules={state.timeCapsules ?? []}
               onCreate={handleCreateCapsule}
               onOpenCapsule={handleOpenCapsule}
             />
 
-            <GentleInsights notes={state.notes} />
+            <GentleInsights
+              notes={state.notes}
+              miniGameLogs={state.miniGameLogs}
+            />
 
             {/* Archive Filter Tabs, Search & Note List */}
             <section aria-label="Daftar Catatan Tenang" className="flex flex-col gap-4">
@@ -535,6 +574,7 @@ export function App() {
                       note={note}
                       onReflect={handleReflectNote}
                       onBreathe={(id) => handleOpenBreathing(id)}
+                      onOpenMiniGame={handleOpenMiniGamesFromNote}
                       onPark={handleParkNote}
                       onRelease={handleReleaseNote}
                     />
@@ -609,6 +649,8 @@ export function App() {
       <MiniGamesModal
         isOpen={isMiniGamesOpen}
         stats={state.miniGameStats ?? {}}
+        seedNote={miniGameSeedNote}
+        initialGameId={miniGameInitialId}
         onClose={() => setIsMiniGamesOpen(false)}
         onCompleteGame={handleCompleteMiniGame}
       />

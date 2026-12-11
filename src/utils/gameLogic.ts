@@ -1,10 +1,12 @@
 import type {
   CounterChoiceId,
   CounterSwitchLog,
+  GiftBundleQuest,
   LevelInfo,
   LumaMode,
   LumaWardrobe,
   MiniGameId,
+  MiniGameLog,
   MoodTag,
   QuietLoopState,
   QuietNote,
@@ -335,6 +337,8 @@ export function createInitialState(): QuietLoopState {
     timeCapsules: [],
     counterSwitchLogs: [],
     miniGameStats: {},
+    miniGameLogs: [],
+    giftBundle: [],
   }
 }
 
@@ -665,6 +669,8 @@ export function completeMiniGameInState(
     reduceFog?: boolean
     addFirefly?: boolean
     parkedThoughts?: string[]
+    linkedNoteId?: string
+    unlockedBundle?: GiftBundleQuest[]
   }
 ): QuietLoopState {
   const prevStats = state.miniGameStats ?? {}
@@ -684,19 +690,76 @@ export function completeMiniGameInState(
       parkedUntil,
     }))
 
+  const linkedNote = payload.linkedNoteId
+    ? state.notes.find((n) => n.id === payload.linkedNoteId)
+    : undefined
+  const linkedIsFoggy = Boolean(
+    linkedNote && linkedNote.status === 'foggy' && !isNoteParked(linkedNote)
+  )
+
+  const shouldReduceFog = Boolean(
+    payload.reduceFog && (linkedIsFoggy || (!payload.linkedNoteId && state.fogLoad > 0))
+  )
+
+  const updatedNotes =
+    shouldReduceFog && linkedNote
+      ? state.notes.map((n) =>
+          n.id === linkedNote.id
+            ? { ...n, status: 'clear' as const, updatedAt: now.toISOString() }
+            : n
+        )
+      : state.notes
+
+  const newLog: MiniGameLog = {
+    gameId: payload.gameId,
+    completedAt: now.toISOString(),
+  }
+
   return {
     ...state,
-    notes: newParkedNotes.length > 0 ? [...newParkedNotes, ...state.notes] : state.notes,
-    fogLoad:
-      payload.reduceFog && state.fogLoad > 0
-        ? Math.max(0, state.fogLoad - 1)
-        : state.fogLoad,
+    notes: newParkedNotes.length > 0 ? [...newParkedNotes, ...updatedNotes] : updatedNotes,
+    fogLoad: shouldReduceFog ? Math.max(0, state.fogLoad - 1) : state.fogLoad,
     clarityXP: state.clarityXP + Math.max(0, payload.xpReward),
     fireflyCount: (state.fireflyCount ?? 0) + (payload.addFirefly ? 1 : 0),
     miniGameStats: {
       ...prevStats,
       [payload.gameId]: nextCount,
     },
+    miniGameLogs: [newLog, ...(state.miniGameLogs ?? [])].slice(0, 50),
+    giftBundle:
+      payload.unlockedBundle && payload.unlockedBundle.length > 0
+        ? payload.unlockedBundle
+        : state.giftBundle,
     lastAction: 'minigame',
+  }
+}
+
+export function completeGiftBundleQuestInState(
+  state: QuietLoopState,
+  questId: string
+): QuietLoopState {
+  const bundle = state.giftBundle ?? []
+  const target = bundle.find((q) => q.id === questId)
+  if (!target || target.completed) return state
+
+  const reduceFog = target.rewardType === 'calm_fog' && state.fogLoad > 0
+  const addFirefly = target.rewardType === 'firefly'
+
+  return {
+    ...state,
+    clarityXP: state.clarityXP + target.xp,
+    fogLoad: reduceFog ? Math.max(0, state.fogLoad - 1) : state.fogLoad,
+    fireflyCount: (state.fireflyCount ?? 0) + (addFirefly ? 1 : 0),
+    giftBundle: bundle.map((q) =>
+      q.id === questId ? { ...q, completed: true } : q
+    ),
+    lastAction: 'quest',
+  }
+}
+
+export function dismissGiftBundleInState(state: QuietLoopState): QuietLoopState {
+  return {
+    ...state,
+    giftBundle: [],
   }
 }

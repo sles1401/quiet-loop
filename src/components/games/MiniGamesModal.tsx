@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { Gamepad2, Sparkles, X } from 'lucide-react'
-import type { MiniGameCategory, MiniGameId } from '../../types/quietloop'
+import type {
+  GiftBundleQuest,
+  MiniGameCategory,
+  MiniGameId,
+  QuietNote,
+} from '../../types/quietloop'
 import { AlihBahasaBatinGame } from './AlihBahasaBatinGame'
 import { BotolTitipEsokGame } from './BotolTitipEsokGame'
 import { MINIGAMES_CATALOG, MINIGAME_CATEGORIES } from './gamesCatalog'
@@ -17,6 +22,8 @@ import { TimbanganKendaliGame } from './TimbanganKendaliGame'
 interface MiniGamesModalProps {
   isOpen: boolean
   stats: Partial<Record<MiniGameId, number>>
+  seedNote?: QuietNote
+  initialGameId?: MiniGameId | null
   onClose: () => void
   onCompleteGame: (payload: {
     gameId: MiniGameId
@@ -24,34 +31,46 @@ interface MiniGamesModalProps {
     reduceFog?: boolean
     addFirefly?: boolean
     parkedThoughts?: string[]
+    linkedNoteId?: string
+    unlockedBundle?: GiftBundleQuest[]
   }) => void
 }
 
 export const MiniGamesModal: React.FC<MiniGamesModalProps> = ({
   isOpen,
   stats,
+  seedNote,
+  initialGameId = null,
   onClose,
   onCompleteGame,
 }) => {
   const [category, setCategory] = useState<MiniGameCategory>('all')
-  const [activeGameId, setActiveGameId] = useState<MiniGameId | null>(null)
+  const [activeGameId, setActiveGameId] = useState<MiniGameId | null>(initialGameId)
 
   useEffect(() => {
     if (!isOpen) {
       setActiveGameId(null)
+    } else if (initialGameId) {
+      setActiveGameId(initialGameId)
     }
-  }, [isOpen])
+  }, [isOpen, initialGameId])
 
   if (!isOpen) return null
 
   const filteredGames =
     category === 'all'
       ? MINIGAMES_CATALOG
+      : category === 'low_energy'
+      ? MINIGAMES_CATALOG.filter((g) => g.lowEnergy)
       : MINIGAMES_CATALOG.filter((g) => g.category === category)
 
   const handleFinish = (
     gameId: MiniGameId,
-    extra?: { parkedThoughts?: string[]; bonusXP?: number }
+    extra?: {
+      parkedThoughts?: string[]
+      bonusXP?: number
+      unlockedBundle?: GiftBundleQuest[]
+    }
   ) => {
     const meta = MINIGAMES_CATALOG.find((g) => g.id === gameId)
     if (!meta) return
@@ -61,6 +80,8 @@ export const MiniGamesModal: React.FC<MiniGamesModalProps> = ({
       reduceFog: meta.reducesFog,
       addFirefly: meta.addsFirefly,
       parkedThoughts: extra?.parkedThoughts,
+      linkedNoteId: seedNote?.id,
+      unlockedBundle: extra?.unlockedBundle,
     })
     setActiveGameId(null)
   }
@@ -70,6 +91,7 @@ export const MiniGamesModal: React.FC<MiniGamesModalProps> = ({
       case 'jeda_1_detik':
         return (
           <JedaSatuDetikGame
+            seedNote={seedNote}
             onBack={() => setActiveGameId(null)}
             onComplete={() => handleFinish('jeda_1_detik')}
           />
@@ -77,6 +99,7 @@ export const MiniGamesModal: React.FC<MiniGamesModalProps> = ({
       case 'pangkas_akar':
         return (
           <PangkasAkarGame
+            seedNote={seedNote}
             onBack={() => setActiveGameId(null)}
             onComplete={() => handleFinish('pangkas_akar')}
           />
@@ -142,8 +165,9 @@ export const MiniGamesModal: React.FC<MiniGamesModalProps> = ({
       case 'jalur_lentera':
         return (
           <JalurLenteraGame
+            relaxedMode={category === 'low_energy'}
             onBack={() => setActiveGameId(null)}
-            onComplete={(bonusXP) => handleFinish('jalur_lentera', { bonusXP })}
+            onComplete={(extra) => handleFinish('jalur_lentera', extra)}
           />
         )
       default:
