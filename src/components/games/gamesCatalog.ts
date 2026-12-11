@@ -15,7 +15,7 @@ export const MINIGAME_CATEGORIES: {
   id: MiniGameCategory
   label: string
 }[] = [
-  { id: 'all', label: 'Semua (10)' },
+  { id: 'all', label: 'Semua (11)' },
   { id: 'reaksi', label: 'Reaksi Berkebalikan' },
   { id: 'penuh', label: 'Kepala Penuh & Muter' },
   { id: 'tegang', label: 'Kosong & Tegang' },
@@ -108,5 +108,14 @@ export const MINIGAMES_CATALOG: MiniGameMeta[] = [
     category: 'tegang',
     xp: 15,
     duration: '45–90 dtk',
+  },
+  {
+    id: 'jalur_lentera',
+    title: 'Jalur Lentera ke Garis Finis',
+    subtitle: 'Platformer santai menuju Kotak Hadiah untuk membuka bundel micro-quest.',
+    category: 'tegang',
+    xp: 15,
+    duration: '45–90 dtk',
+    reducesFog: true,
   },
 ]

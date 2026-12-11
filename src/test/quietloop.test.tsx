@@ -348,4 +348,24 @@ describe('QuietLoop UI Integration', () => {
     fireEvent.click(screen.getByTestId('minigames-close-btn'))
     expect(screen.getByTestId('parked-thoughts-card')).toBeInTheDocument()
   })
+
+  it('plays Jalur Lentera ke Garis Finis (Quest Gift Run), unlocks bundle, and awards XP', () => {
+    render(<App />)
+
+    fireEvent.click(screen.getByTestId('open-minigames-btn'))
+    fireEvent.click(screen.getByTestId('minigame-card-jalur_lentera'))
+    expect(screen.getByTestId('platformer-stage')).toBeInTheDocument()
+
+    // Move/jump and reach finish gift box
+    fireEvent.click(screen.getByTestId('platformer-right-btn'))
+    fireEvent.click(screen.getByTestId('platformer-jump-btn'))
+    fireEvent.click(screen.getByTestId('jalur-skip-to-finish-btn'))
+
+    expect(screen.getByTestId('gift-quest-bundle')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('gift-quest-fact'))
+    fireEvent.click(screen.getByTestId('minigame-complete-btn'))
+
+    // Base 15 XP + 5 XP bundle quest = 20 XP
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('20')
+  })
 })

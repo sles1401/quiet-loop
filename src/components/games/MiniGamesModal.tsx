@@ -4,6 +4,7 @@ import type { MiniGameCategory, MiniGameId } from '../../types/quietloop'
 import { AlihBahasaBatinGame } from './AlihBahasaBatinGame'
 import { BotolTitipEsokGame } from './BotolTitipEsokGame'
 import { MINIGAMES_CATALOG, MINIGAME_CATEGORIES } from './gamesCatalog'
+import { JalurLenteraGame } from './JalurLenteraGame'
 import { JedaSatuDetikGame } from './JedaSatuDetikGame'
 import { JejakBuktiNyataGame } from './JejakBuktiNyataGame'
 import { PangkasAkarGame } from './PangkasAkarGame'
@@ -50,13 +51,13 @@ export const MiniGamesModal: React.FC<MiniGamesModalProps> = ({
 
   const handleFinish = (
     gameId: MiniGameId,
-    extra?: { parkedThoughts?: string[] }
+    extra?: { parkedThoughts?: string[]; bonusXP?: number }
   ) => {
     const meta = MINIGAMES_CATALOG.find((g) => g.id === gameId)
     if (!meta) return
     onCompleteGame({
       gameId,
-      xpReward: meta.xp,
+      xpReward: meta.xp + (extra?.bonusXP ?? 0),
       reduceFog: meta.reducesFog,
       addFirefly: meta.addsFirefly,
       parkedThoughts: extra?.parkedThoughts,
@@ -138,6 +139,13 @@ export const MiniGamesModal: React.FC<MiniGamesModalProps> = ({
             onComplete={() => handleFinish('jejak_bukti')}
           />
         )
+      case 'jalur_lentera':
+        return (
+          <JalurLenteraGame
+            onBack={() => setActiveGameId(null)}
+            onComplete={(bonusXP) => handleFinish('jalur_lentera', { bonusXP })}
+          />
+        )
       default:
         return null
     }
@@ -175,7 +183,7 @@ export const MiniGamesModal: React.FC<MiniGamesModalProps> = ({
                   Ruang Bermain Tenang
                 </h2>
                 <p className="text-xs text-slate-400">
-                  10 mini-game singkat tanpa tekanan waktu, tanpa nilai minus, bisa keluar kapan saja.
+                  11 mini-game singkat tanpa tekanan waktu, tanpa nilai minus, bisa keluar kapan saja.
                 </p>
               </div>
             </div>

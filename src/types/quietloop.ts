@@ -58,6 +58,7 @@ export type MiniGameId =
   | 'radar_tubuh'
   | 'botol_esok'
   | 'jejak_bukti'
+  | 'jalur_lentera'
 
 export type MiniGameCategory = 'all' | 'reaksi' | 'penuh' | 'tegang'
 
