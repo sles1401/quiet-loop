@@ -27,6 +27,26 @@ export interface DailyQuestProgress {
   completedIds: string[]
 }
 
+export type HijabStyle = 'classic_black' | 'black_gold' | 'black_silver'
+export type CardiganTone = 'slate' | 'sage' | 'plum' | 'cream'
+export type AccessoryChoice = 'auto' | 'none' | 'scarf' | 'pin' | 'both'
+export type SkyOverride = 'auto' | WeatherState
+
+export interface LumaWardrobe {
+  hijabStyle: HijabStyle
+  cardiganTone: CardiganTone
+  accessory: AccessoryChoice
+  skyOverride: SkyOverride
+}
+
+export interface TimeCapsule {
+  id: string
+  message: string
+  createdAt: string
+  unlockAt: string
+  openedAt?: string
+}
+
 export interface QuietLoopState {
   notes: QuietNote[]
   fogLoad: number
@@ -41,11 +61,15 @@ export interface QuietLoopState {
     | 'quest'
     | 'grounding'
     | 'park'
+    | 'sleep'
+    | 'capsule'
     | 'init'
   pinCode: string | null
   pinEnabled: boolean
   dailyQuests?: DailyQuestProgress
   fireflyCount?: number
+  wardrobe?: LumaWardrobe
+  timeCapsules?: TimeCapsule[]
 }
 
 export interface LevelInfo {

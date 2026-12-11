@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Download,
   Lock,
+  Moon,
   MoonStar,
   RotateCcw,
   Search,
@@ -21,21 +22,29 @@ import { NoteCard } from './components/NoteCard'
 import { ParkedThoughtsCard } from './components/ParkedThoughtsCard'
 import { PinLockScreen, PinSetupModal } from './components/PinLockModal'
 import { QuickDumpForm } from './components/QuickDumpForm'
-import type { FilterTab, MoodTag, QuietLoopState } from './types/quietloop'
+import { SleepWindDownModal } from './components/SleepWindDownModal'
+import { TimeCapsuleCard } from './components/TimeCapsuleCard'
+import { WardrobeModal } from './components/WardrobeModal'
+import type { FilterTab, LumaWardrobe, MoodTag, QuietLoopState } from './types/quietloop'
 import {
   addNoteToState,
+  addTimeCapsuleInState,
   calculateLevel,
   completeBreathingInState,
   completeDailyQuestInState,
   completeGroundingInState,
+  completeSleepWindDownInState,
+  DEFAULT_WARDROBE,
   getLumaDialogue,
   getLumaMode,
   getWeatherState,
   isNoteParked,
+  openTimeCapsuleInState,
   parkNoteInState,
   reflectNoteInState,
   releaseNoteFromState,
   unparkNoteInState,
+  updateWardrobeInState,
 } from './utils/gameLogic'
 import { soundscape } from './utils/soundscape'
 import {
@@ -60,6 +69,8 @@ export function App() {
   )
   const [isBreathingOpen, setIsBreathingOpen] = useState(false)
   const [isGroundingOpen, setIsGroundingOpen] = useState(false)
+  const [isWardrobeOpen, setIsWardrobeOpen] = useState(false)
+  const [isSleepOpen, setIsSleepOpen] = useState(false)
   const [isPinModalOpen, setIsPinModalOpen] = useState(false)
   const [isLocked, setIsLocked] = useState<boolean>(() => {
     const initial = loadQuietLoopState()
@@ -77,10 +88,12 @@ export function App() {
     saveQuietLoopState(state)
   }, [state])
 
-  const weather = useMemo(
-    () => getWeatherState(state.fogLoad, state.lastMood),
-    [state.fogLoad, state.lastMood]
-  )
+  const wardrobe = state.wardrobe ?? DEFAULT_WARDROBE
+
+  const weather = useMemo(() => {
+    if (wardrobe.skyOverride !== 'auto') return wardrobe.skyOverride
+    return getWeatherState(state.fogLoad, state.lastMood)
+  }, [wardrobe.skyOverride, state.fogLoad, state.lastMood])
   const lumaMode = useMemo(
     () => getLumaMode(weather, state.lastMood, state.lastAction),
     [weather, state.lastMood, state.lastAction]
@@ -200,6 +213,24 @@ export function App() {
     setState((prev) => unparkNoteInState(prev, noteId))
   }
 
+  const handleWardrobeChange = (patch: Partial<LumaWardrobe>) => {
+    setState((prev) => updateWardrobeInState(prev, patch))
+  }
+
+  const handleCreateCapsule = (message: string, days: number) => {
+    setState((prev) => addTimeCapsuleInState(prev, message, days))
+    soundscape.playChime('soft')
+  }
+
+  const handleOpenCapsule = (capsuleId: string) => {
+    setState((prev) => openTimeCapsuleInState(prev, capsuleId))
+    soundscape.playChime('soft')
+  }
+
+  const handleCompleteSleep = (closingThought?: string) => {
+    setState((prev) => completeSleepWindDownInState(prev, closingThought))
+  }
+
   const handleReleaseNote = (noteId: string) => {
     setState((prev) => {
       setUndoSnapshot(prev)
@@ -285,6 +316,17 @@ export function App() {
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
+              onClick={() => setIsSleepOpen(true)}
+              data-testid="sleep-mode-btn"
+              title="Mode Pengantar Tidur"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 text-xs font-medium transition-colors cursor-pointer"
+            >
+              <Moon className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Mode Tidur</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleToggleSound}
               data-testid="sound-toggle-btn"
               aria-pressed={soundEnabled}
@@ -368,8 +410,10 @@ export function App() {
               fogLoad={state.fogLoad}
               clarityXP={state.clarityXP}
               levelInfo={levelInfo}
+              wardrobe={wardrobe}
               onOpenBreathing={() => handleOpenBreathing(undefined)}
               onOpenGrounding={() => setIsGroundingOpen(true)}
+              onOpenWardrobe={() => setIsWardrobeOpen(true)}
             />
             <DailyQuestsCard
               progress={state.dailyQuests}
@@ -385,6 +429,12 @@ export function App() {
             <ParkedThoughtsCard
               parkedNotes={parkedNotes}
               onUnpark={handleUnparkNote}
+            />
+
+            <TimeCapsuleCard
+              capsules={state.timeCapsules ?? []}
+              onCreate={handleCreateCapsule}
+              onOpenCapsule={handleOpenCapsule}
             />
 
             <GentleInsights notes={state.notes} />
@@ -529,6 +579,19 @@ export function App() {
         isOpen={isGroundingOpen}
         onClose={() => setIsGroundingOpen(false)}
         onComplete={handleCompleteGrounding}
+      />
+
+      <WardrobeModal
+        isOpen={isWardrobeOpen}
+        wardrobe={wardrobe}
+        onClose={() => setIsWardrobeOpen(false)}
+        onChange={handleWardrobeChange}
+      />
+
+      <SleepWindDownModal
+        isOpen={isSleepOpen}
+        onClose={() => setIsSleepOpen(false)}
+        onComplete={handleCompleteSleep}
       />
 
       <PinSetupModal

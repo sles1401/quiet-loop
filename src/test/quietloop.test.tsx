@@ -4,10 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import {
   addNoteToState,
+  addTimeCapsuleInState,
   calculateLevel,
   completeBreathingInState,
   createInitialState,
   getWeatherState,
+  openTimeCapsuleInState,
   reflectNoteInState,
   releaseNoteFromState,
 } from '../utils/gameLogic'
@@ -251,5 +253,47 @@ describe('QuietLoop UI Integration', () => {
     })
     expect(screen.getByTestId('firefly-count-value')).toHaveTextContent('1')
     vi.useRealTimers()
+  })
+
+  it('supports Cozy Wardrobe, Sleep Wind-Down, Voice fallback notice, and Time Capsule', () => {
+    render(<App />)
+
+    // Voice fallback notice when SpeechRecognition is unavailable in jsdom
+    fireEvent.click(screen.getByTestId('voice-input-btn'))
+    expect(screen.getByTestId('voice-notice')).toBeInTheDocument()
+
+    // Wardrobe customization & sky override
+    fireEvent.click(screen.getByTestId('wardrobe-btn'))
+    expect(screen.getByTestId('wardrobe-modal')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('wardrobe-hijab-black_gold'))
+    fireEvent.click(screen.getByTestId('wardrobe-sky-light_rain'))
+    fireEvent.click(screen.getByTestId('wardrobe-close-btn'))
+    expect(screen.getByTestId('luma-status-badge')).toHaveTextContent('Gerimis Ringan')
+
+    // Time Capsule creation
+    fireEvent.click(screen.getByTestId('time-capsule-toggle'))
+    fireEvent.change(screen.getByTestId('capsule-message-input'), {
+      target: { value: 'Semoga minggu depan kamu lebih tenang.' },
+    })
+    fireEvent.click(screen.getByTestId('capsule-submit-btn'))
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('10')
+
+    // Sleep Wind-Down completion
+    fireEvent.click(screen.getByTestId('sleep-mode-btn'))
+    expect(screen.getByTestId('sleep-winddown-modal')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('sleep-finish-btn'))
+    expect(screen.getByTestId('clarity-xp-value')).toHaveTextContent('20')
+  })
+
+  it('unlocks and opens Time Capsule when unlockAt has passed', () => {
+    let state = createInitialState()
+    const pastIso = new Date(Date.now() - 1000).toISOString()
+    state = addTimeCapsuleInState(state, 'Pesan masa lalu', 3, pastIso)
+    expect(state.clarityXP).toBe(10)
+
+    const id = state.timeCapsules![0].id
+    state = openTimeCapsuleInState(state, id)
+    expect(state.clarityXP).toBe(15)
+    expect(state.timeCapsules![0].openedAt).toBeDefined()
   })
 })

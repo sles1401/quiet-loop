@@ -1,11 +1,20 @@
 import type {
   LevelInfo,
   LumaMode,
+  LumaWardrobe,
   MoodTag,
   QuietLoopState,
   QuietNote,
+  TimeCapsule,
   WeatherState,
 } from '../types/quietloop'
+
+export const DEFAULT_WARDROBE: LumaWardrobe = {
+  hijabStyle: 'classic_black',
+  cardiganTone: 'slate',
+  accessory: 'auto',
+  skyOverride: 'auto',
+}
 
 export const MOOD_OPTIONS: {
   id: MoodTag
@@ -189,6 +198,12 @@ export function getLumaDialogue(
   lastMood?: MoodTag,
   lastAction?: QuietLoopState['lastAction']
 ): string {
+  if (lastAction === 'sleep') {
+    return 'Selamat beristirahat. Biar malam ini berjalan pelan, Luma menjaga lenteranya tetap hangat untukmu.'
+  }
+  if (lastAction === 'capsule') {
+    return 'Amplop cahayanya sudah Luma segel rapi. Nanti saat waktunya tiba, aku akan mengantarkannya kembali.'
+  }
   if (lastAction === 'park') {
     return 'Sudah aku simpan rapi di Kotak Titip. Malam ini istirahat dulu, biar Luma yang jagain sampai besok.'
   }
@@ -251,6 +266,8 @@ export function createInitialState(): QuietLoopState {
       completedIds: [],
     },
     fireflyCount: 0,
+    wardrobe: { ...DEFAULT_WARDROBE },
+    timeCapsules: [],
   }
 }
 
@@ -448,5 +465,87 @@ export function unparkNoteInState(state: QuietLoopState, noteId: string): QuietL
     ),
     fogLoad: isFoggy ? state.fogLoad + 1 : state.fogLoad,
     lastAction: 'init',
+  }
+}
+
+export function updateWardrobeInState(
+  state: QuietLoopState,
+  patch: Partial<LumaWardrobe>
+): QuietLoopState {
+  return {
+    ...state,
+    wardrobe: {
+      ...(state.wardrobe ?? DEFAULT_WARDROBE),
+      ...patch,
+    },
+  }
+}
+
+export function addTimeCapsuleInState(
+  state: QuietLoopState,
+  message: string,
+  days: number,
+  customUnlockAt?: string
+): QuietLoopState {
+  const trimmed = message.trim()
+  if (!trimmed) return state
+
+  const now = new Date()
+  const unlockDate = customUnlockAt
+    ? customUnlockAt
+    : new Date(now.getTime() + days * 24 * 60 * 60 * 1000).toISOString()
+
+  const capsule: TimeCapsule = {
+    id: `tc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    message: trimmed,
+    createdAt: now.toISOString(),
+    unlockAt: unlockDate,
+  }
+
+  return {
+    ...state,
+    timeCapsules: [capsule, ...(state.timeCapsules ?? [])],
+    clarityXP: state.clarityXP + 10,
+    lastAction: 'capsule',
+  }
+}
+
+export function openTimeCapsuleInState(
+  state: QuietLoopState,
+  capsuleId: string
+): QuietLoopState {
+  const capsules = state.timeCapsules ?? []
+  const target = capsules.find((c) => c.id === capsuleId)
+  if (!target || target.openedAt) return state
+
+  return {
+    ...state,
+    timeCapsules: capsules.map((c) =>
+      c.id === capsuleId ? { ...c, openedAt: new Date().toISOString() } : c
+    ),
+    clarityXP: state.clarityXP + 5,
+    lastAction: 'capsule',
+  }
+}
+
+export function completeSleepWindDownInState(
+  state: QuietLoopState,
+  closingThought?: string
+): QuietLoopState {
+  let nextState = state
+  if (closingThought && closingThought.trim()) {
+    nextState = addNoteToState(nextState, {
+      content: closingThought.trim(),
+      mood: 'relieved',
+    })
+  } else {
+    nextState = {
+      ...nextState,
+      clarityXP: nextState.clarityXP + 10,
+    }
+  }
+  return {
+    ...nextState,
+    lastAction: 'sleep',
   }
 }

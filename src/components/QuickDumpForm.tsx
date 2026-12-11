@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ChevronUp, Feather, Sparkles } from 'lucide-react'
+import { ChevronDown, ChevronUp, Feather, Mic, MicOff, Sparkles } from 'lucide-react'
 import type { MoodTag } from '../types/quietloop'
 import { MOOD_OPTIONS } from '../utils/gameLogic'
 
@@ -18,11 +18,81 @@ export const QuickDumpForm: React.FC<QuickDumpFormProps> = ({ onSubmit }) => {
   const [showUnravel, setShowUnravel] = useState(false)
   const [fact, setFact] = useState('')
   const [assumption, setAssumption] = useState('')
+  const [isListening, setIsListening] = useState(false)
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const recognitionRef = useRef<{ stop: () => void } | null>(null)
 
   useEffect(() => {
     textareaRef.current?.focus()
+    return () => {
+      recognitionRef.current?.stop()
+    }
   }, [])
+
+  const handleToggleVoice = () => {
+    if (isListening) {
+      recognitionRef.current?.stop()
+      setIsListening(false)
+      return
+    }
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string
+        continuous: boolean
+        interimResults: boolean
+        onresult: (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void
+        onerror: () => void
+        onend: () => void
+        start: () => void
+        stop: () => void
+      }
+      webkitSpeechRecognition?: new () => {
+        lang: string
+        continuous: boolean
+        interimResults: boolean
+        onresult: (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void
+        onerror: () => void
+        onend: () => void
+        start: () => void
+        stop: () => void
+      }
+    }
+
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition
+    if (!SpeechRec) {
+      setVoiceNotice('Browser ini belum mendukung dikte suara. Kamu tetap bisa mengetik langsung.')
+      return
+    }
+
+    setVoiceNotice(null)
+    const recognition = new SpeechRec()
+    recognition.lang = 'id-ID'
+    recognition.continuous = false
+    recognition.interimResults = false
+
+    recognition.onresult = (event) => {
+      const lastIdx = event.results.length - 1
+      const transcript = event.results[lastIdx]?.[0]?.transcript?.trim()
+      if (transcript) {
+        setContent((prev) => (prev ? `${prev.trim()} ${transcript}` : transcript))
+      }
+    }
+
+    recognition.onerror = () => {
+      setIsListening(false)
+      setVoiceNotice('Mikrofon tidak dapat diakses atau suara tidak terdengar.')
+    }
+
+    recognition.onend = () => {
+      setIsListening(false)
+    }
+
+    recognitionRef.current = recognition
+    setIsListening(true)
+    recognition.start()
+  }
 
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault()
@@ -61,10 +131,30 @@ export const QuickDumpForm: React.FC<QuickDumpFormProps> = ({ onSubmit }) => {
             Ruang Tuang Pikiran
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Tidak perlu rapi atau pakai judul. Tulis saja apa yang sedang berputar di kepalamu.
+            Tidak perlu rapi atau pakai judul. Tulis atau ceritakan saja apa yang sedang berputar di kepalamu.
           </p>
         </div>
+        <button
+          type="button"
+          onClick={handleToggleVoice}
+          data-testid="voice-input-btn"
+          aria-pressed={isListening}
+          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+            isListening
+              ? 'bg-rose-500/20 border-rose-400/50 text-rose-200 animate-pulse'
+              : 'bg-slate-900/70 hover:bg-slate-800 border-slate-700/70 text-slate-300'
+          }`}
+        >
+          {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-amber-300" />}
+          <span>{isListening ? 'Mendengarkan...' : 'Curhat Suara'}</span>
+        </button>
       </div>
+
+      {voiceNotice && (
+        <p data-testid="voice-notice" className="text-xs text-amber-300/90 -mt-1">
+          {voiceNotice}
+        </p>
+      )}
 
       {/* Zero-Friction Textarea */}
       <div>

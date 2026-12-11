@@ -1,7 +1,7 @@
 import React from 'react'
-import { Anchor, CloudFog, CloudRain, Sparkles, Stars, Wind } from 'lucide-react'
-import type { LevelInfo, LumaMode, WeatherState } from '../types/quietloop'
-import { WEATHER_META } from '../utils/gameLogic'
+import { Anchor, CloudFog, CloudRain, Palette, Sparkles, Stars, Wind } from 'lucide-react'
+import type { LevelInfo, LumaMode, LumaWardrobe, WeatherState } from '../types/quietloop'
+import { DEFAULT_WARDROBE, WEATHER_META } from '../utils/gameLogic'
 
 interface LumaSanctuaryProps {
   weather: WeatherState
@@ -10,8 +10,10 @@ interface LumaSanctuaryProps {
   fogLoad: number
   clarityXP: number
   levelInfo: LevelInfo
+  wardrobe?: LumaWardrobe
   onOpenBreathing: () => void
   onOpenGrounding: () => void
+  onOpenWardrobe: () => void
 }
 
 const STARS = [
@@ -58,10 +60,38 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
   fogLoad,
   clarityXP,
   levelInfo,
+  wardrobe = DEFAULT_WARDROBE,
   onOpenBreathing,
   onOpenGrounding,
+  onOpenWardrobe,
 }) => {
   const weatherMeta = WEATHER_META[weather]
+
+  const hijabStroke =
+    wardrobe.hijabStyle === 'black_gold'
+      ? '#FBBF24'
+      : wardrobe.hijabStyle === 'black_silver'
+      ? '#CBD5E1'
+      : '#475569'
+
+  const cardiganColors =
+    wardrobe.cardiganTone === 'sage'
+      ? { top: '#065F46', bottom: '#064E3B', stroke: '#34D399' }
+      : wardrobe.cardiganTone === 'plum'
+      ? { top: '#581C87', bottom: '#3B0764', stroke: '#C084FC' }
+      : wardrobe.cardiganTone === 'cream'
+      ? { top: '#E7E5E4', bottom: '#D6D3D1', stroke: '#A8A29E' }
+      : { top: '#475569', bottom: '#334155', stroke: '#64748B' }
+
+  const showScarf =
+    wardrobe.accessory === 'scarf' ||
+    wardrobe.accessory === 'both' ||
+    (wardrobe.accessory === 'auto' && levelInfo.level >= 2)
+
+  const showPin =
+    wardrobe.accessory === 'pin' ||
+    wardrobe.accessory === 'both' ||
+    (wardrobe.accessory === 'auto' && levelInfo.level >= 4)
 
   const skyGradient =
     weather === 'thick_fog'
@@ -122,8 +152,8 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
               <stop offset="100%" stopColor="#05080F" />
             </linearGradient>
             <linearGradient id="outfitCozy" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#475569" />
-              <stop offset="100%" stopColor="#334155" />
+              <stop offset="0%" stopColor={cardiganColors.top} />
+              <stop offset="100%" stopColor={cardiganColors.bottom} />
             </linearGradient>
           </defs>
 
@@ -223,7 +253,7 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
             <path
               d="M153 170 C154 146 164 138 180 138 C196 138 206 146 207 170 Z"
               fill="url(#outfitCozy)"
-              stroke="#64748B"
+              stroke={cardiganColors.stroke}
               strokeWidth="1"
             />
 
@@ -231,8 +261,8 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
             <path
               d="M156 122 C156 102 167 93 180 93 C193 93 204 102 204 122 C205 135 208 148 203 156 C195 162 187 161 180 160 C173 161 165 162 157 156 C152 148 155 135 156 122 Z"
               fill="url(#hijabBlack)"
-              stroke="#475569"
-              strokeWidth="1.2"
+              stroke={hijabStroke}
+              strokeWidth="1.3"
             />
 
             {/* Warm Face */}
@@ -287,8 +317,8 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
             <circle cx="169" cy="125.5" r="2.4" fill="#FDA4AF" opacity="0.55" />
             <circle cx="191" cy="125.5" r="2.4" fill="#FDA4AF" opacity="0.55" />
 
-            {/* Cosmetic Lv.2+: Cozy Warm Scarf / Shawl */}
-            {levelInfo.level >= 2 && (
+            {/* Cosmetic Lv.2+ or Wardrobe: Cozy Warm Scarf / Shawl */}
+            {showScarf && (
               <g data-testid="luma-cosmetic-scarf">
                 <path
                   d="M161 142 Q180 151 199 142 Q198 148 180 154 Q162 148 161 142 Z"
@@ -302,8 +332,8 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
               </g>
             )}
 
-            {/* Cosmetic Lv.4+: Starlight Hijab Pin / Clip */}
-            {levelInfo.level >= 4 && (
+            {/* Cosmetic Lv.4+ or Wardrobe: Starlight Hijab Pin / Clip */}
+            {showPin && (
               <g data-testid="luma-cosmetic-crown">
                 <circle cx="195" cy="109" r="2.5" fill="#FDE68A" className="animate-twinkle" />
                 <circle cx="191" cy="104" r="1.4" fill="#38BDF8" className="animate-twinkle" />
@@ -388,6 +418,15 @@ export const LumaSanctuary: React.FC<LumaSanctuaryProps> = ({
         <div className="px-4 py-2.5 bg-slate-950/55 border-t border-slate-800/70 flex items-center justify-between gap-2 flex-wrap text-xs text-slate-300">
           <span>{weatherMeta.subtitle}</span>
           <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenWardrobe}
+              data-testid="wardrobe-btn"
+              className="inline-flex items-center gap-1 text-slate-300 hover:text-slate-100 font-medium transition-colors cursor-pointer"
+            >
+              <Palette className="w-3.5 h-3.5" />
+              Lemari
+            </button>
             <button
               type="button"
               onClick={onOpenGrounding}

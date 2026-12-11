@@ -1,5 +1,5 @@
 import type { QuietLoopState } from '../types/quietloop'
-import { createInitialState } from './gameLogic'
+import { createInitialState, DEFAULT_WARDROBE } from './gameLogic'
 
 const STORAGE_KEY = 'quietloop_state_v1'
 
@@ -26,6 +26,11 @@ export function loadQuietLoopState(): QuietLoopState {
         typeof (parsed as { fireflyCount?: unknown }).fireflyCount === 'number'
           ? Math.max(0, (parsed as { fireflyCount: number }).fireflyCount)
           : 0,
+      wardrobe:
+        parsed.wardrobe && typeof parsed.wardrobe === 'object'
+          ? { ...DEFAULT_WARDROBE, ...parsed.wardrobe }
+          : { ...DEFAULT_WARDROBE },
+      timeCapsules: Array.isArray(parsed.timeCapsules) ? parsed.timeCapsules : [],
     }
   } catch {
     return createInitialState()
